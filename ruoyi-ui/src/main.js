@@ -7,6 +7,7 @@ import './assets/styles/element-variables.scss'
 
 import '@/assets/styles/index.scss' // global css
 import '@/assets/styles/ruoyi.scss' // ruoyi css
+import '@/assets/styles/admission-h5.scss' // admission h5 css
 import App from './App'
 import store from './store'
 import router from './router'

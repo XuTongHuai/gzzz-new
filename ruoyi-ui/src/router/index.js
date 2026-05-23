@@ -52,6 +52,26 @@ export const constantRoutes = [
     hidden: true
   },
   {
+    path: '/h5/student/register',
+    component: () => import('@/views/h5/admission/student/register'),
+    hidden: true
+  },
+  {
+    path: '/h5/student/schools',
+    component: () => import('@/views/h5/admission/student/schools'),
+    hidden: true
+  },
+  {
+    path: '/h5/student/school/:schoolId',
+    component: () => import('@/views/h5/admission/student/schoolDetail'),
+    hidden: true
+  },
+  {
+    path: '/h5/student/success',
+    component: () => import('@/views/h5/admission/student/success'),
+    hidden: true
+  },
+  {
     path: '/404',
     component: () => import('@/views/error/404'),
     hidden: true
