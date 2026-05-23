@@ -25,8 +25,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="commissionList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
+    <el-table v-loading="loading" :data="commissionList">
       <el-table-column label="佣金ID" align="center" prop="commissionId" width="90" />
       <el-table-column label="线索ID" align="center" prop="leadId" width="90" />
       <el-table-column label="学生ID" align="center" prop="studentId" width="90" />
@@ -96,7 +95,7 @@
       </div>
     </el-dialog>
 
-    <el-dialog title="标记已结算" :visible.sync="settleOpen" width="460px" append-to-body>
+    <el-dialog title="标记已结算" :visible.sync="settleOpen" width="460px" append-to-body @close="resetSettleForm">
       <el-form ref="settleForm" :model="settleForm" label-width="100px">
         <el-form-item label="佣金ID">
           <el-input v-model="settleForm.commissionId" disabled />
@@ -107,7 +106,7 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitSettle">确 定</el-button>
-        <el-button @click="settleOpen = false">取 消</el-button>
+        <el-button @click="cancelSettle">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -122,7 +121,6 @@ export default {
   data() {
     return {
       loading: true,
-      ids: [],
       showSearch: true,
       total: 0,
       commissionList: [],
@@ -162,9 +160,6 @@ export default {
       this.resetForm('queryForm')
       this.handleQuery()
     },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.commissionId)
-    },
     handleView(row) {
       getCommission(row.commissionId).then(response => {
         this.form = response.data
@@ -172,20 +167,35 @@ export default {
       })
     },
     handleSettle(row) {
+      this.resetSettleForm()
       this.settleForm = {
         commissionId: row.commissionId,
         settleRemark: undefined
       }
       this.settleOpen = true
     },
+    cancelSettle() {
+      this.settleOpen = false
+      this.resetSettleForm()
+    },
+    resetSettleForm() {
+      this.settleForm = {
+        commissionId: undefined,
+        settleRemark: undefined
+      }
+      this.resetForm('settleForm')
+    },
     submitSettle() {
-      settleCommission(this.settleForm.commissionId, {
-        settleRemark: this.settleForm.settleRemark
+      this.$modal.confirm('是否确认标记该佣金为已结算？').then(() => {
+        return settleCommission(this.settleForm.commissionId, {
+          settleRemark: this.settleForm.settleRemark
+        })
       }).then(() => {
         this.$modal.msgSuccess('结算成功')
         this.settleOpen = false
+        this.resetSettleForm()
         this.getList()
-      })
+      }).catch(() => {})
     },
     handleExport() {
       this.download('admission/commission/export', {

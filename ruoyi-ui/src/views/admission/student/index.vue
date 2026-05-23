@@ -94,7 +94,7 @@
       </div>
     </el-dialog>
 
-    <el-dialog title="修改介绍人" :visible.sync="referrerOpen" width="420px" append-to-body>
+    <el-dialog title="修改介绍人" :visible.sync="referrerOpen" width="420px" append-to-body @close="resetReferrerForm">
       <el-form ref="referrerForm" :model="referrerForm" :rules="referrerRules" label-width="100px">
         <el-form-item label="学生ID">
           <el-input v-model="referrerForm.studentId" disabled />
@@ -105,7 +105,7 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitReferrer">确 定</el-button>
-        <el-button @click="referrerOpen = false">取 消</el-button>
+        <el-button @click="cancelReferrer">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -212,11 +212,23 @@ export default {
       })
     },
     handleReferrer(row) {
+      this.resetReferrerForm()
       this.referrerForm = {
         studentId: row.studentId,
         referrerId: row.referrerId
       }
       this.referrerOpen = true
+    },
+    cancelReferrer() {
+      this.referrerOpen = false
+      this.resetReferrerForm()
+    },
+    resetReferrerForm() {
+      this.referrerForm = {
+        studentId: undefined,
+        referrerId: undefined
+      }
+      this.resetForm('referrerForm')
     },
     submitReferrer() {
       this.$refs['referrerForm'].validate(valid => {
@@ -237,4 +249,3 @@ export default {
   }
 }
 </script>
-

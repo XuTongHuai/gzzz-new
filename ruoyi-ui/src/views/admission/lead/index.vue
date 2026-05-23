@@ -25,8 +25,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="leadList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
+    <el-table v-loading="loading" :data="leadList">
       <el-table-column label="线索ID" align="center" prop="leadId" width="90" />
       <el-table-column label="学生ID" align="center" prop="studentId" width="90" />
       <el-table-column label="介绍人ID" align="center" prop="referrerId" width="100" />
@@ -110,7 +109,6 @@ export default {
   data() {
     return {
       loading: true,
-      ids: [],
       showSearch: true,
       total: 0,
       leadList: [],
@@ -144,9 +142,6 @@ export default {
     resetQuery() {
       this.resetForm('queryForm')
       this.handleQuery()
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.leadId)
     },
     handleView(row) {
       getLead(row.leadId).then(response => {
