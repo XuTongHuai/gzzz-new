@@ -1,6 +1,7 @@
 package com.ruoyi.admission.service.impl;
 
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.ruoyi.admission.domain.AdmReferrer;
@@ -16,6 +17,8 @@ import com.ruoyi.common.utils.StringUtils;
 @Service
 public class AdmReferrerServiceImpl implements IAdmReferrerService
 {
+    private static final String PROMO_CODE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
     @Autowired
     private AdmReferrerMapper admReferrerMapper;
 
@@ -48,7 +51,7 @@ public class AdmReferrerServiceImpl implements IAdmReferrerService
     {
         if (StringUtils.isEmpty(admReferrer.getPromoCode()))
         {
-            admReferrer.setPromoCode("R" + System.currentTimeMillis());
+            admReferrer.setPromoCode(generatePromoCode());
         }
         if (!checkPhoneUnique(admReferrer))
         {
@@ -109,5 +112,28 @@ public class AdmReferrerServiceImpl implements IAdmReferrerService
             return UserConstants.NOT_UNIQUE;
         }
         return UserConstants.UNIQUE;
+    }
+
+    private String generatePromoCode()
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            String promoCode = "R" + Long.toString(System.currentTimeMillis(), 36).toUpperCase() + randomSuffix(6);
+            if (StringUtils.isNull(admReferrerMapper.checkPromoCodeUnique(promoCode)))
+            {
+                return promoCode;
+            }
+        }
+        throw new ServiceException("生成推广码失败，请重试");
+    }
+
+    private String randomSuffix(int length)
+    {
+        StringBuilder suffix = new StringBuilder(length);
+        for (int i = 0; i < length; i++)
+        {
+            suffix.append(PROMO_CODE_CHARS.charAt(ThreadLocalRandom.current().nextInt(PROMO_CODE_CHARS.length())));
+        }
+        return suffix.toString();
     }
 }

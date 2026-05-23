@@ -112,7 +112,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="district != null and district != ''">district = #{district},</if>
             <if test="graduateSchool != null">graduate_school = #{graduateSchool},</if>
             <if test="parentPhone != null">parent_phone = #{parentPhone},</if>
-            <if test="referrerId != null">referrer_id = #{referrerId},</if>
             <if test="studentStatus != null and studentStatus != ''">student_status = #{studentStatus},</if>
             <if test="registerSource != null and registerSource != ''">register_source = #{registerSource},</if>
             <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
