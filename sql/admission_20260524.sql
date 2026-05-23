@@ -110,7 +110,9 @@ create table if not exists adm_recommend_preference (
   tuition_budget decimal(10,2) default null comment '学费预算',
   major_direction varchar(50) default null comment '意向专业方向',
   remark varchar(500) default null comment '备注',
+  create_by varchar(64) default '' comment '创建者',
   create_time datetime comment '创建时间',
+  update_by varchar(64) default '' comment '更新者',
   update_time datetime comment '更新时间',
   primary key (preference_id),
   unique key uk_adm_preference_student (student_id)
@@ -255,13 +257,24 @@ values (2, '是', '1', 'adm_hot_flag', '', 'success', 'N', '0', 'admin', sysdate
 -- ----------------------------
 -- 9、招生管理菜单和按钮权限
 -- ----------------------------
-delete from sys_role_menu
-where menu_id in (
-  select menu_id from sys_menu
-  where menu_id between 2200 and 2299 or perms like 'admission:%'
+delete from sys_role_menu where menu_id in (
+  2200, 2201, 2202, 2203, 2204, 2205, 2206,
+  2211, 2212, 2213, 2214, 2215,
+  2221, 2222, 2223, 2224, 2225,
+  2231, 2232, 2233, 2234, 2235,
+  2241, 2242, 2243, 2244,
+  2251, 2252, 2253, 2254,
+  2261, 2262, 2263
 );
-delete from sys_role_menu where menu_id between 2200 and 2299;
-delete from sys_menu where menu_id between 2200 and 2299 or perms like 'admission:%';
+delete from sys_menu where menu_id in (
+  2200, 2201, 2202, 2203, 2204, 2205, 2206,
+  2211, 2212, 2213, 2214, 2215,
+  2221, 2222, 2223, 2224, 2225,
+  2231, 2232, 2233, 2234, 2235,
+  2241, 2242, 2243, 2244,
+  2251, 2252, 2253, 2254,
+  2261, 2262, 2263
+);
 
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
 values (2200, '招生管理', 0, 4, 'admission', null, '', '', 1, 0, 'M', '0', '0', '', 'education', 'admin', sysdate(), '', null, '招生管理目录');
@@ -280,55 +293,55 @@ insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component,
 values (2206, '佣金台账', 2200, 6, 'commission', 'admission/commission/index', '', '', 1, 0, 'C', '0', '0', 'admission:commission:list', 'money', 'admin', sysdate(), '', null, '佣金台账菜单');
 
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2210, '学校查询', 2201, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:school:query', '#', 'admin', sysdate(), '', null, '');
+values (2211, '学校查询', 2201, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:school:query', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2211, '学校新增', 2201, 2, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:school:add', '#', 'admin', sysdate(), '', null, '');
+values (2212, '学校新增', 2201, 2, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:school:add', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2212, '学校修改', 2201, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:school:edit', '#', 'admin', sysdate(), '', null, '');
+values (2213, '学校修改', 2201, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:school:edit', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2213, '学校删除', 2201, 4, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:school:remove', '#', 'admin', sysdate(), '', null, '');
+values (2214, '学校删除', 2201, 4, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:school:remove', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2214, '学校导出', 2201, 5, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:school:export', '#', 'admin', sysdate(), '', null, '');
+values (2215, '学校导出', 2201, 5, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:school:export', '#', 'admin', sysdate(), '', null, '');
 
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2220, '专业查询', 2202, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:major:query', '#', 'admin', sysdate(), '', null, '');
+values (2221, '专业查询', 2202, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:major:query', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2221, '专业新增', 2202, 2, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:major:add', '#', 'admin', sysdate(), '', null, '');
+values (2222, '专业新增', 2202, 2, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:major:add', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2222, '专业修改', 2202, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:major:edit', '#', 'admin', sysdate(), '', null, '');
+values (2223, '专业修改', 2202, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:major:edit', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2223, '专业删除', 2202, 4, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:major:remove', '#', 'admin', sysdate(), '', null, '');
+values (2224, '专业删除', 2202, 4, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:major:remove', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2224, '专业导出', 2202, 5, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:major:export', '#', 'admin', sysdate(), '', null, '');
+values (2225, '专业导出', 2202, 5, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:major:export', '#', 'admin', sysdate(), '', null, '');
 
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2230, '介绍人查询', 2203, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:referrer:query', '#', 'admin', sysdate(), '', null, '');
+values (2231, '介绍人查询', 2203, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:referrer:query', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2231, '介绍人新增', 2203, 2, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:referrer:add', '#', 'admin', sysdate(), '', null, '');
+values (2232, '介绍人新增', 2203, 2, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:referrer:add', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2232, '介绍人修改', 2203, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:referrer:edit', '#', 'admin', sysdate(), '', null, '');
+values (2233, '介绍人修改', 2203, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:referrer:edit', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2233, '介绍人删除', 2203, 4, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:referrer:remove', '#', 'admin', sysdate(), '', null, '');
+values (2234, '介绍人删除', 2203, 4, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:referrer:remove', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2234, '介绍人导出', 2203, 5, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:referrer:export', '#', 'admin', sysdate(), '', null, '');
+values (2235, '介绍人导出', 2203, 5, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:referrer:export', '#', 'admin', sysdate(), '', null, '');
 
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2240, '学生查询', 2204, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:student:query', '#', 'admin', sysdate(), '', null, '');
+values (2241, '学生查询', 2204, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:student:query', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2242, '学生修改', 2204, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:student:edit', '#', 'admin', sysdate(), '', null, '');
+values (2243, '学生修改', 2204, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:student:edit', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
 values (2244, '学生导出', 2204, 5, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:student:export', '#', 'admin', sysdate(), '', null, '');
 
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2250, '线索查询', 2205, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:lead:query', '#', 'admin', sysdate(), '', null, '');
+values (2251, '线索查询', 2205, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:lead:query', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2252, '线索修改', 2205, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:lead:edit', '#', 'admin', sysdate(), '', null, '');
+values (2253, '线索修改', 2205, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:lead:edit', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
 values (2254, '线索导出', 2205, 5, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:lead:export', '#', 'admin', sysdate(), '', null, '');
 
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2260, '佣金查询', 2206, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:commission:query', '#', 'admin', sysdate(), '', null, '');
+values (2261, '佣金查询', 2206, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:commission:query', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
 values (2262, '佣金修改', 2206, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:commission:edit', '#', 'admin', sysdate(), '', null, '');
 insert into sys_menu (menu_id, menu_name, parent_id, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, visible, status, perms, icon, create_by, create_time, update_by, update_time, remark)
-values (2264, '佣金导出', 2206, 5, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:commission:export', '#', 'admin', sysdate(), '', null, '');
+values (2263, '佣金导出', 2206, 5, '#', '', '', '', 1, 0, 'F', '0', '0', 'admission:commission:export', '#', 'admin', sysdate(), '', null, '');
