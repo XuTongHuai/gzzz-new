@@ -1,6 +1,5 @@
 package com.ruoyi.web.controller.h5;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -61,7 +60,7 @@ public class H5AdmissionController extends BaseController
     public AjaxResult schools()
     {
         return success(selectEnabledSchools().stream()
-                .map(school -> toSchoolVo(school, false))
+                .map(this::toSchoolVo)
                 .collect(Collectors.toList()));
     }
 
@@ -73,7 +72,7 @@ public class H5AdmissionController extends BaseController
         {
             throw new ServiceException("School is unavailable");
         }
-        return success(toSchoolVo(school, false));
+        return success(toSchoolVo(school));
     }
 
     @PostMapping("/schools/recommend")
@@ -124,7 +123,7 @@ public class H5AdmissionController extends BaseController
 
     private H5SchoolVo scoreSchool(AdmSchool school, SchoolRecommendBo bo)
     {
-        H5SchoolVo vo = toSchoolVo(school, false);
+        H5SchoolVo vo = toSchoolVo(school);
         int score = 0;
         List<String> matchTexts = new ArrayList<>();
 
@@ -173,7 +172,7 @@ public class H5AdmissionController extends BaseController
         return !admMajorService.selectAdmMajorList(query).isEmpty();
     }
 
-    private H5SchoolVo toSchoolVo(AdmSchool school, boolean includeCommission)
+    private H5SchoolVo toSchoolVo(AdmSchool school)
     {
         H5SchoolVo vo = new H5SchoolVo();
         vo.setSchoolId(school.getSchoolId());
@@ -185,13 +184,7 @@ public class H5AdmissionController extends BaseController
         vo.setLodging(school.getLodging());
         vo.setTuitionMin(school.getTuitionMin());
         vo.setTuitionMax(school.getTuitionMax());
-        vo.setCommissionAmount(includeCommission ? nullToZero(school.getCommissionAmount()) : null);
         vo.setIntro(school.getIntro());
         return vo;
-    }
-
-    private BigDecimal nullToZero(BigDecimal value)
-    {
-        return value == null ? BigDecimal.ZERO : value;
     }
 }

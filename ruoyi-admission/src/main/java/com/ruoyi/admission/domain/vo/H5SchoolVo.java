@@ -25,8 +25,6 @@ public class H5SchoolVo
 
     private BigDecimal tuitionMax;
 
-    private BigDecimal commissionAmount;
-
     private String intro;
 
     private Integer matchScore;
@@ -121,16 +119,6 @@ public class H5SchoolVo
     public void setTuitionMax(BigDecimal tuitionMax)
     {
         this.tuitionMax = tuitionMax;
-    }
-
-    public BigDecimal getCommissionAmount()
-    {
-        return commissionAmount;
-    }
-
-    public void setCommissionAmount(BigDecimal commissionAmount)
-    {
-        this.commissionAmount = commissionAmount;
     }
 
     public String getIntro()
