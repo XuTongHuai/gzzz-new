@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.admission.mapper.AdmCommissionMapper">
+
+    <resultMap type="AdmCommission" id="AdmCommissionResult">
+        <id     property="commissionId"     column="commission_id"     />
+        <result property="leadId"           column="lead_id"           />
+        <result property="studentId"        column="student_id"        />
+        <result property="referrerId"       column="referrer_id"       />
+        <result property="schoolId"         column="school_id"         />
+        <result property="commissionAmount" column="commission_amount" />
+        <result property="commissionStatus" column="commission_status" />
+        <result property="generateTime"     column="generate_time"     />
+        <result property="settleTime"       column="settle_time"       />
+        <result property="settleRemark"     column="settle_remark"     />
+        <result property="createBy"         column="create_by"         />
+        <result property="createTime"       column="create_time"       />
+        <result property="updateBy"         column="update_by"         />
+        <result property="updateTime"       column="update_time"       />
+        <result property="remark"           column="remark"            />
+    </resultMap>
+
+    <sql id="selectAdmCommissionVo">
+        select commission_id, lead_id, student_id, referrer_id, school_id, commission_amount,
+               commission_status, generate_time, settle_time, settle_remark,
+               create_by, create_time, update_by, update_time, remark
+        from adm_commission
+    </sql>
+
+    <select id="selectAdmCommissionList" parameterType="AdmCommission" resultMap="AdmCommissionResult">
+        <include refid="selectAdmCommissionVo"/>
+        <where>
+            <if test="leadId != null">AND lead_id = #{leadId}</if>
+            <if test="studentId != null">AND student_id = #{studentId}</if>
+            <if test="referrerId != null">AND referrer_id = #{referrerId}</if>
+            <if test="schoolId != null">AND school_id = #{schoolId}</if>
+            <if test="commissionStatus != null and commissionStatus != ''">AND commission_status = #{commissionStatus}</if>
+        </where>
+        order by generate_time desc, commission_id desc
+    </select>
+
+    <select id="selectAdmCommissionByCommissionId" parameterType="Long" resultMap="AdmCommissionResult">
+        <include refid="selectAdmCommissionVo"/>
+        where commission_id = #{commissionId}
+    </select>
+
+    <select id="selectAdmCommissionByLeadId" parameterType="Long" resultMap="AdmCommissionResult">
+        <include refid="selectAdmCommissionVo"/>
+        where lead_id = #{leadId}
+        limit 1
+    </select>
+
+    <insert id="insertAdmCommission" parameterType="AdmCommission" useGeneratedKeys="true" keyProperty="commissionId">
+        insert into adm_commission
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="leadId != null">lead_id,</if>
+            <if test="studentId != null">student_id,</if>
+            <if test="referrerId != null">referrer_id,</if>
+            <if test="schoolId != null">school_id,</if>
+            <if test="commissionAmount != null">commission_amount,</if>
+            <if test="commissionStatus != null and commissionStatus != ''">commission_status,</if>
+            <if test="generateTime != null">generate_time,</if>
+            <if test="settleTime != null">settle_time,</if>
+            <if test="settleRemark != null">settle_remark,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="remark != null">remark,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="leadId != null">#{leadId},</if>
+            <if test="studentId != null">#{studentId},</if>
+            <if test="referrerId != null">#{referrerId},</if>
+            <if test="schoolId != null">#{schoolId},</if>
+            <if test="commissionAmount != null">#{commissionAmount},</if>
+            <if test="commissionStatus != null and commissionStatus != ''">#{commissionStatus},</if>
+            <if test="generateTime != null">#{generateTime},</if>
+            <if test="settleTime != null">#{settleTime},</if>
+            <if test="settleRemark != null">#{settleRemark},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="remark != null">#{remark},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updateAdmCommission" parameterType="AdmCommission">
+        update adm_commission
+        <set>
+            <if test="leadId != null">lead_id = #{leadId},</if>
+            <if test="studentId != null">student_id = #{studentId},</if>
+            <if test="referrerId != null">referrer_id = #{referrerId},</if>
+            <if test="schoolId != null">school_id = #{schoolId},</if>
+            <if test="commissionAmount != null">commission_amount = #{commissionAmount},</if>
+            <if test="commissionStatus != null and commissionStatus != ''">commission_status = #{commissionStatus},</if>
+            <if test="generateTime != null">generate_time = #{generateTime},</if>
+            <if test="settleTime != null">settle_time = #{settleTime},</if>
+            <if test="settleRemark != null">settle_remark = #{settleRemark},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_time = sysdate()
+        </set>
+        where commission_id = #{commissionId}
+    </update>
+
+    <delete id="deleteAdmCommissionByCommissionId" parameterType="Long">
+        delete from adm_commission where commission_id = #{commissionId}
+    </delete>
+
+    <delete id="deleteAdmCommissionByCommissionIds" parameterType="Long">
+        delete from adm_commission where commission_id in
+        <foreach collection="array" item="commissionId" open="(" separator="," close=")">
+            #{commissionId}
+        </foreach>
+    </delete>
+</mapper>
