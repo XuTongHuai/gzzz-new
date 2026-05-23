@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>赣州职专招生推荐平台 - UI视觉方向</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f5f7fb;
+      color: #14213d;
+      font-family: Inter, "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+    }
+    .page { max-width: 1420px; margin: 0 auto; padding: 30px 22px 52px; }
+    .intro {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-end;
+      margin-bottom: 22px;
+      padding: 24px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 10px; font-size: 32px; letter-spacing: 0; }
+    h2 { margin-bottom: 8px; font-size: 20px; letter-spacing: 0; }
+    h3 { margin-bottom: 6px; font-size: 16px; letter-spacing: 0; }
+    p { color: #64748b; line-height: 1.55; }
+    .badge {
+      display: inline-flex;
+      min-height: 30px;
+      align-items: center;
+      padding: 0 10px;
+      color: #0f766e;
+      background: #ccfbf1;
+      border: 1px solid #99f6e4;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .directions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(310px, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+    .direction {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 16px 34px rgba(15, 23, 42, .08);
+    }
+    .direction-head { padding: 18px 18px 12px; border-bottom: 1px solid #edf2f7; }
+    .direction-head p { margin-bottom: 0; font-size: 13px; }
+    .phone {
+      width: 330px;
+      margin: 18px auto 22px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 9px solid #0f172a;
+      border-radius: 30px;
+    }
+    .screen { min-height: 600px; overflow: hidden; border-radius: 20px; }
+    .top { padding: 18px 18px 14px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .logo {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      color: #fff;
+      border-radius: 12px;
+      font-weight: 900;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; }
+    .hero-card {
+      margin-top: 16px;
+      padding: 18px;
+      min-height: 168px;
+      border-radius: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card h2 { max-width: 190px; font-size: 24px; line-height: 1.14; }
+    .hero-card p { max-width: 185px; margin-bottom: 0; font-size: 12px; }
+    .orb {
+      position: absolute;
+      right: -18px;
+      bottom: -16px;
+      width: 126px;
+      height: 126px;
+      border-radius: 34px;
+      transform: rotate(14deg);
+    }
+    .content { padding: 0 18px 18px; }
+    .search {
+      display: flex;
+      min-height: 44px;
+      align-items: center;
+      padding: 0 13px;
+      border-radius: 14px;
+      font-size: 13px;
+    }
+    .chips { display: flex; gap: 8px; margin: 14px 0; overflow: hidden; }
+    .chip { flex: 0 0 auto; padding: 7px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .school {
+      margin-bottom: 10px;
+      padding: 12px;
+      border-radius: 18px;
+    }
+    .school-top { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+    .thumb { width: 58px; height: 58px; border-radius: 16px; flex: 0 0 auto; }
+    .meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .tag { padding: 3px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .cta {
+      display: flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 12px;
+      border-radius: 16px;
+      color: #fff;
+      font-weight: 900;
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+    .stat { padding: 10px 8px; border-radius: 16px; text-align: center; }
+    .stat strong { display: block; font-size: 18px; }
+    .stat span { font-size: 11px; font-weight: 800; }
+
+    .a .screen { background: #eef2ff; color: #1e1b4b; }
+    .a .logo { background: #4f46e5; }
+    .a .hero-card { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; }
+    .a .hero-card p { color: #dbeafe; }
+    .a .orb { background: #f97316; box-shadow: -24px -18px 0 #facc15; }
+    .a .search, .a .school { background: #fff; border: 2px solid #c7d2fe; }
+    .a .chip, .a .tag { color: #4338ca; background: #e0e7ff; }
+    .a .thumb { background: linear-gradient(135deg, #818cf8, #f97316); }
+    .a .cta { background: #f97316; }
+    .a .stat { background: #fff; border: 2px solid #c7d2fe; }
+
+    .b .screen { background: #ecfeff; color: #164e63; }
+    .b .logo { background: #0891b2; border-radius: 8px; }
+    .b .hero-card { background: #fff; border: 3px solid #0891b2; color: #164e63; box-shadow: 8px 8px 0 #bae6fd; }
+    .b .orb { background: #22c55e; border-radius: 50%; box-shadow: -24px -18px 0 #facc15; }
+    .b .search, .b .school { background: #fff; border: 2px solid #a5f3fc; box-shadow: 4px 4px 0 #cffafe; }
+    .b .chip, .b .tag { color: #0e7490; background: #cffafe; }
+    .b .thumb { background: linear-gradient(135deg, #22d3ee, #22c55e); border: 3px solid #164e63; }
+    .b .cta { background: #16a34a; box-shadow: 0 5px 0 #15803d; }
+    .b .stat { background: #fff; border: 2px solid #a5f3fc; }
+
+    .c .screen { background: #fff7ed; color: #7c2d12; }
+    .c .logo { background: #ea580c; }
+    .c .hero-card { background: linear-gradient(135deg, #fff, #ffedd5); border: 1px solid #fed7aa; color: #7c2d12; }
+    .c .hero-card:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 20%, #fdba74 0 18%, transparent 19%), radial-gradient(circle at 82% 82%, #60a5fa 0 15%, transparent 16%);
+      opacity: .9;
+    }
+    .c .hero-card h2, .c .hero-card p { position: relative; }
+    .c .hero-card p { color: #9a3412; }
+    .c .orb { display: none; }
+    .c .search, .c .school { background: #fff; border: 1px solid #fed7aa; }
+    .c .chip, .c .tag { color: #9a3412; background: #ffedd5; }
+    .c .thumb { background: linear-gradient(135deg, #fb923c, #2563eb); }
+    .c .cta { background: #2563eb; }
+    .c .stat { background: #fff; border: 1px solid #fed7aa; }
+
+    .notes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .note { padding: 14px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; }
+    .note strong { display: block; margin-bottom: 5px; }
+    .note p { margin: 0; font-size: 13px; }
+    @media (max-width: 1100px) { .directions, .notes { grid-template-columns: 1fr; } .intro { display: block; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="intro">
+      <div>
+        <h1>学生端 H5 视觉方向重设</h1>
+        <p>当前原型信息清楚，但缺少头部学习教育 App 的“年轻感、转化感、品牌记忆点”。下面是三种可选方向，先定调，再回填到三端完整原型。</p>
+      </div>
+      <span class="badge">请先选 A / B / C 视觉方向</span>
+    </section>
+
+    <section class="directions">
+      <article class="direction a">
+        <div class="direction-head">
+          <h2>A. 学习 App 活力型</h2>
+          <p>参考头部在线教育 App 的高饱和首屏、强 CTA、学习进度感。适合学生端转化。</p>
+        </div>
+        <div class="phone">
+          <div class="screen">
+            <div class="top">
+              <div class="row"><div class="brand"><span class="logo">学</span>职专优选</div><span class="badge">推荐中</span></div>
+              <div class="hero-card">
+                <h2>按你的分数，匹配适合学校</h2>
+                <p>3 分钟完成信息，查看可报名学校和专业方向。</p>
+                <div class="orb"></div>
+              </div>
+            </div>
+            <div class="content">
+              <div class="search">搜索学校 / 专业方向</div>
+              <div class="chips"><span class="chip">360分+</span><span class="chip">可住宿</span><span class="chip">市区</span></div>
+              <div class="stats"><div class="stat"><strong>8</strong><span>匹配学校</span></div><div class="stat"><strong>92%</strong><span>最高匹配</span></div><div class="stat"><strong>1</strong><span>锁定报名</span></div></div>
+              <div class="school"><div class="school-top"><div><h3>赣州应用技术职业学校</h3><div class="meta"><span class="tag">计算机</span><span class="tag">参考360+</span></div></div><div class="thumb"></div></div><div class="cta">立即报名</div></div>
+              <div class="school"><div class="school-top"><div><h3>赣州现代服务职业学校</h3><div class="meta"><span class="tag">护理</span><span class="tag">可住宿</span></div></div><div class="thumb"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="direction b">
+        <div class="direction-head">
+          <h2>B. 轻 3D 亲和型</h2>
+          <p>更像教育工具和学习助手，卡片有厚度，视觉更有记忆点，但仍保持可信。</p>
+        </div>
+        <div class="phone">
+          <div class="screen">
+            <div class="top">
+              <div class="row"><div class="brand"><span class="logo">职</span>升学助手</div><span class="badge">张老师推荐</span></div>
+              <div class="hero-card">
+                <h2>选职专，不靠猜</h2>
+                <p>结合分数、区县、住宿和学费，帮你筛出合适学校。</p>
+                <div class="orb"></div>
+              </div>
+            </div>
+            <div class="content">
+              <div class="search">填写分数后开始推荐</div>
+              <div class="chips"><span class="chip">分数</span><span class="chip">区县</span><span class="chip">预算</span></div>
+              <div class="stats"><div class="stat"><strong>48</strong><span>学校库</span></div><div class="stat"><strong>20+</strong><span>专业方向</span></div><div class="stat"><strong>1对1</strong><span>后续联系</span></div></div>
+              <div class="school"><div class="school-top"><div><h3>推荐第 1 名</h3><p>赣州应用技术职业学校</p><div class="meta"><span class="tag">匹配 92%</span><span class="tag">热门专业</span></div></div><div class="thumb"></div></div><div class="cta">选择这所学校</div></div>
+              <div class="school"><div class="school-top"><div><h3>推荐第 2 名</h3><p>赣州现代服务职业学校</p></div><div class="thumb"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="direction c">
+        <div class="direction-head">
+          <h2>C. 本地升学服务型</h2>
+          <p>更偏家长可信、线下招生服务，温暖橙蓝，有转化感但不幼稚。</p>
+        </div>
+        <div class="phone">
+          <div class="screen">
+            <div class="top">
+              <div class="row"><div class="brand"><span class="logo">赣</span>赣州职专通</div><span class="badge">本地学校库</span></div>
+              <div class="hero-card">
+                <h2>中考后，快速找到能报的职专</h2>
+                <p>本地学校信息、报名意向和老师跟进统一处理。</p>
+                <div class="orb"></div>
+              </div>
+            </div>
+            <div class="content">
+              <div class="search">输入分数，查看可报学校</div>
+              <div class="chips"><span class="chip">章贡区</span><span class="chip">学费区间</span><span class="chip">住宿</span></div>
+              <div class="stats"><div class="stat"><strong>本地</strong><span>赣州学校</span></div><div class="stat"><strong>真实</strong><span>招生信息</span></div><div class="stat"><strong>线下</strong><span>老师跟进</span></div></div>
+              <div class="school"><div class="school-top"><div><h3>赣州应用技术职业学校</h3><div class="meta"><span class="tag">招生中</span><span class="tag">返校咨询</span></div></div><div class="thumb"></div></div><div class="cta">提交报名意向</div></div>
+              <div class="school"><div class="school-top"><div><h3>赣州现代服务职业学校</h3><div class="meta"><span class="tag">家长常看</span><span class="tag">可住宿</span></div></div><div class="thumb"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="notes">
+      <div class="note"><strong>A 的优势</strong><p>最像头部学习 App，视觉冲击和点击欲望强；风险是稍微偏“在线课程感”。</p></div>
+      <div class="note"><strong>B 的优势</strong><p>更有教育产品的亲和力和记忆点，适合学生；风险是后台和 H5 要克制圆角厚度。</p></div>
+      <div class="note"><strong>C 的优势</strong><p>更像本地升学服务平台，家长信任感强；风险是视觉亮点不如 A/B 强。</p></div>
+    </section>
+  </main>
+</body>
+</html>
