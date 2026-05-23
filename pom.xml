@@ -37,7 +37,7 @@
     <dependencyManagement>
         <dependencies>
 
-            <!-- Spring Boot dependency management -->
+            <!-- SpringBoot的依赖配置 -->
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
@@ -121,7 +121,7 @@
                 <version>${fastjson.version}</version>
             </dependency>
 
-            <!-- Token generation and parsing -->
+            <!-- Token生成与解析 -->
             <dependency>
                 <groupId>io.jsonwebtoken</groupId>
                 <artifactId>jjwt</artifactId>
@@ -163,7 +163,7 @@
                 <version>${ruoyi.version}</version>
             </dependency>
 
-            <!-- admission module -->
+            <!-- 招生模块-->
             <dependency>
                 <groupId>com.ruoyi</groupId>
                 <artifactId>ruoyi-admission</artifactId>
