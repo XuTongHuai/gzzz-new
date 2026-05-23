@@ -159,6 +159,14 @@ public class AdmLeadServiceImpl implements IAdmLeadService
         {
             throw new ServiceException("已结算线索不能标记为无效");
         }
+        if ("3".equals(lead.getLeadStatus()))
+        {
+            throw new ServiceException("已入学线索不能作废");
+        }
+        if (!"1".equals(lead.getLeadStatus()) && !"2".equals(lead.getLeadStatus()))
+        {
+            throw new ServiceException("只有已报名或已推送线索可以标记为无效");
+        }
 
         AdmLead updateLead = new AdmLead();
         updateLead.setLeadId(leadId);

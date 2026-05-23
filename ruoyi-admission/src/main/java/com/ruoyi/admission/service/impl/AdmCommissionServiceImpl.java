@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.ruoyi.admission.domain.AdmCommission;
@@ -94,7 +95,18 @@ public class AdmCommissionServiceImpl implements IAdmCommissionService
         commission.setCommissionStatus("0");
         commission.setGenerateTime(new Date());
         commission.setCreateBy(username);
-        return admCommissionMapper.insertAdmCommission(commission);
+        try
+        {
+            return admCommissionMapper.insertAdmCommission(commission);
+        }
+        catch (DuplicateKeyException e)
+        {
+            if (admCommissionMapper.selectAdmCommissionByLeadId(lead.getLeadId()) != null)
+            {
+                return 0;
+            }
+            throw e;
+        }
     }
 
     @Override
@@ -109,6 +121,11 @@ public class AdmCommissionServiceImpl implements IAdmCommissionService
         if (!"0".equals(commission.getCommissionStatus()))
         {
             throw new ServiceException("只有待结算佣金可以结算");
+        }
+        AdmLead lead = admLeadMapper.selectAdmLeadByLeadId(commission.getLeadId());
+        if (lead == null || !"3".equals(lead.getLeadStatus()))
+        {
+            throw new ServiceException("仅已入学线索可结算");
         }
 
         AdmCommission updateCommission = new AdmCommission();
