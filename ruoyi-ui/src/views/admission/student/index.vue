@@ -1,0 +1,240 @@
+<template>
+  <div class="app-container">
+    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="80px">
+      <el-form-item label="学生姓名" prop="studentName">
+        <el-input v-model="queryParams.studentName" placeholder="请输入学生姓名" clearable @keyup.enter.native="handleQuery" />
+      </el-form-item>
+      <el-form-item label="手机号" prop="phone">
+        <el-input v-model="queryParams.phone" placeholder="请输入手机号" clearable @keyup.enter.native="handleQuery" />
+      </el-form-item>
+      <el-form-item label="状态" prop="studentStatus">
+        <el-select v-model="queryParams.studentStatus" placeholder="学生状态" clearable>
+          <el-option v-for="dict in dict.type.adm_student_status" :key="dict.value" :label="dict.label" :value="dict.value" />
+        </el-select>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
+      </el-form-item>
+    </el-form>
+
+    <el-row :gutter="10" class="mb8">
+      <el-col :span="1.5">
+        <el-button type="success" plain icon="el-icon-edit" size="mini" :disabled="single" @click="handleUpdate" v-hasPermi="['admission:student:edit']">修改</el-button>
+      </el-col>
+      <el-col :span="1.5">
+        <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport" v-hasPermi="['admission:student:export']">导出</el-button>
+      </el-col>
+      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
+    </el-row>
+
+    <el-table v-loading="loading" :data="studentList" @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="学生ID" align="center" prop="studentId" width="90" />
+      <el-table-column label="学生姓名" align="center" prop="studentName" min-width="110" />
+      <el-table-column label="手机号" align="center" prop="phone" width="130" />
+      <el-table-column label="分数" align="center" prop="examScore" width="80" />
+      <el-table-column label="区县" align="center" prop="district" width="100" />
+      <el-table-column label="毕业学校" align="center" prop="graduateSchool" min-width="140" show-overflow-tooltip />
+      <el-table-column label="介绍人ID" align="center" prop="referrerId" width="100" />
+      <el-table-column label="状态" align="center" prop="studentStatus" width="90">
+        <template slot-scope="scope">
+          <dict-tag :options="dict.type.adm_student_status" :value="scope.row.studentStatus" />
+        </template>
+      </el-table-column>
+      <el-table-column label="来源" align="center" prop="registerSource" width="100" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="210">
+        <template slot-scope="scope">
+          <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)" v-hasPermi="['admission:student:edit']">修改</el-button>
+          <el-button size="mini" type="text" icon="el-icon-user" @click="handleReferrer(scope.row)" v-hasPermi="['admission:student:edit']">修改介绍人</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+
+    <pagination v-show="total>0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
+
+    <el-dialog :title="title" :visible.sync="open" width="620px" append-to-body>
+      <el-form ref="form" :model="form" :rules="rules" label-width="100px">
+        <el-form-item label="学生姓名" prop="studentName">
+          <el-input v-model="form.studentName" placeholder="请输入学生姓名" />
+        </el-form-item>
+        <el-form-item label="手机号" prop="phone">
+          <el-input v-model="form.phone" placeholder="请输入手机号" />
+        </el-form-item>
+        <el-form-item label="身份证号" prop="idCard">
+          <el-input v-model="form.idCard" placeholder="请输入身份证号" />
+        </el-form-item>
+        <el-form-item label="中考分数" prop="examScore">
+          <el-input-number v-model="form.examScore" controls-position="right" :min="0" />
+        </el-form-item>
+        <el-form-item label="区县" prop="district">
+          <el-input v-model="form.district" placeholder="请输入区县" />
+        </el-form-item>
+        <el-form-item label="毕业学校" prop="graduateSchool">
+          <el-input v-model="form.graduateSchool" placeholder="请输入毕业学校" />
+        </el-form-item>
+        <el-form-item label="家长电话" prop="parentPhone">
+          <el-input v-model="form.parentPhone" placeholder="请输入家长电话" />
+        </el-form-item>
+        <el-form-item label="学生状态" prop="studentStatus">
+          <el-radio-group v-model="form.studentStatus">
+            <el-radio v-for="dict in dict.type.adm_student_status" :key="dict.value" :label="dict.value">{{ dict.label }}</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="注册来源" prop="registerSource">
+          <el-input v-model="form.registerSource" placeholder="请输入注册来源" />
+        </el-form-item>
+        <el-form-item label="备注" prop="remark">
+          <el-input v-model="form.remark" type="textarea" placeholder="请输入备注" />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button @click="cancel">取 消</el-button>
+      </div>
+    </el-dialog>
+
+    <el-dialog title="修改介绍人" :visible.sync="referrerOpen" width="420px" append-to-body>
+      <el-form ref="referrerForm" :model="referrerForm" :rules="referrerRules" label-width="100px">
+        <el-form-item label="学生ID">
+          <el-input v-model="referrerForm.studentId" disabled />
+        </el-form-item>
+        <el-form-item label="介绍人ID" prop="referrerId">
+          <el-input-number v-model="referrerForm.referrerId" controls-position="right" :min="1" />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitReferrer">确 定</el-button>
+        <el-button @click="referrerOpen = false">取 消</el-button>
+      </div>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+import { listStudent, getStudent, updateStudent, changeStudentReferrer } from '@/api/admission/student'
+
+export default {
+  name: 'AdmissionStudent',
+  dicts: ['adm_student_status'],
+  data() {
+    return {
+      loading: true,
+      ids: [],
+      single: true,
+      showSearch: true,
+      total: 0,
+      studentList: [],
+      title: '',
+      open: false,
+      referrerOpen: false,
+      queryParams: {
+        pageNum: 1,
+        pageSize: 10,
+        studentName: undefined,
+        phone: undefined,
+        studentStatus: undefined
+      },
+      form: {},
+      referrerForm: {},
+      rules: {
+        studentName: [{ required: true, message: '学生姓名不能为空', trigger: 'blur' }],
+        phone: [{ required: true, message: '手机号不能为空', trigger: 'blur' }]
+      },
+      referrerRules: {
+        referrerId: [{ required: true, message: '介绍人ID不能为空', trigger: 'blur' }]
+      }
+    }
+  },
+  created() {
+    this.getList()
+  },
+  methods: {
+    getList() {
+      this.loading = true
+      listStudent(this.queryParams).then(response => {
+        this.studentList = response.rows
+        this.total = response.total
+        this.loading = false
+      })
+    },
+    cancel() {
+      this.open = false
+      this.reset()
+    },
+    reset() {
+      this.form = {
+        studentId: undefined,
+        studentName: undefined,
+        phone: undefined,
+        idCard: undefined,
+        examScore: undefined,
+        district: undefined,
+        graduateSchool: undefined,
+        parentPhone: undefined,
+        referrerId: undefined,
+        studentStatus: '0',
+        registerSource: undefined,
+        remark: undefined
+      }
+      this.resetForm('form')
+    },
+    handleQuery() {
+      this.queryParams.pageNum = 1
+      this.getList()
+    },
+    resetQuery() {
+      this.resetForm('queryForm')
+      this.handleQuery()
+    },
+    handleSelectionChange(selection) {
+      this.ids = selection.map(item => item.studentId)
+      this.single = selection.length !== 1
+    },
+    handleUpdate(row) {
+      this.reset()
+      const studentId = row.studentId || this.ids
+      getStudent(studentId).then(response => {
+        this.form = response.data
+        this.open = true
+        this.title = '修改学生'
+      })
+    },
+    submitForm() {
+      this.$refs['form'].validate(valid => {
+        if (valid) {
+          updateStudent(this.form).then(() => {
+            this.$modal.msgSuccess('修改成功')
+            this.open = false
+            this.getList()
+          })
+        }
+      })
+    },
+    handleReferrer(row) {
+      this.referrerForm = {
+        studentId: row.studentId,
+        referrerId: row.referrerId
+      }
+      this.referrerOpen = true
+    },
+    submitReferrer() {
+      this.$refs['referrerForm'].validate(valid => {
+        if (valid) {
+          changeStudentReferrer(this.referrerForm.studentId, this.referrerForm.referrerId).then(() => {
+            this.$modal.msgSuccess('修改成功')
+            this.referrerOpen = false
+            this.getList()
+          })
+        }
+      })
+    },
+    handleExport() {
+      this.download('admission/student/export', {
+        ...this.queryParams
+      }, `student_${new Date().getTime()}.xlsx`)
+    }
+  }
+}
+</script>
+
