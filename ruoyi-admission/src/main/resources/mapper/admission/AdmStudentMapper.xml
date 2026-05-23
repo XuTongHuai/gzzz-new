@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.admission.mapper.AdmStudentMapper">
+
+    <resultMap type="AdmStudent" id="AdmStudentResult">
+        <id     property="studentId"      column="student_id"      />
+        <result property="studentName"    column="student_name"    />
+        <result property="phone"          column="phone"           />
+        <result property="idCard"         column="id_card"         />
+        <result property="examScore"      column="exam_score"      />
+        <result property="district"       column="district"        />
+        <result property="graduateSchool" column="graduate_school" />
+        <result property="parentPhone"    column="parent_phone"    />
+        <result property="referrerId"     column="referrer_id"     />
+        <result property="studentStatus"  column="student_status"  />
+        <result property="registerSource" column="register_source" />
+        <result property="createBy"       column="create_by"       />
+        <result property="createTime"     column="create_time"     />
+        <result property="updateBy"       column="update_by"       />
+        <result property="updateTime"     column="update_time"     />
+        <result property="remark"         column="remark"          />
+    </resultMap>
+
+    <sql id="selectAdmStudentVo">
+        select student_id, student_name, phone, id_card, exam_score, district, graduate_school,
+               parent_phone, referrer_id, student_status, register_source,
+               create_by, create_time, update_by, update_time, remark
+        from adm_student
+    </sql>
+
+    <select id="selectAdmStudentList" parameterType="AdmStudent" resultMap="AdmStudentResult">
+        <include refid="selectAdmStudentVo"/>
+        <where>
+            <if test="studentName != null and studentName != ''">
+                AND student_name like concat('%', #{studentName}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND phone like concat('%', #{phone}, '%')
+            </if>
+            <if test="district != null and district != ''">
+                AND district = #{district}
+            </if>
+            <if test="graduateSchool != null and graduateSchool != ''">
+                AND graduate_school like concat('%', #{graduateSchool}, '%')
+            </if>
+            <if test="referrerId != null">
+                AND referrer_id = #{referrerId}
+            </if>
+            <if test="studentStatus != null and studentStatus != ''">
+                AND student_status = #{studentStatus}
+            </if>
+            <if test="registerSource != null and registerSource != ''">
+                AND register_source = #{registerSource}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectAdmStudentByStudentId" parameterType="Long" resultMap="AdmStudentResult">
+        <include refid="selectAdmStudentVo"/>
+        where student_id = #{studentId}
+    </select>
+
+    <select id="selectAdmStudentByPhone" parameterType="String" resultMap="AdmStudentResult">
+        <include refid="selectAdmStudentVo"/>
+        where phone = #{phone} limit 1
+    </select>
+
+    <insert id="insertAdmStudent" parameterType="AdmStudent" useGeneratedKeys="true" keyProperty="studentId">
+        insert into adm_student
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="studentName != null and studentName != ''">student_name,</if>
+            <if test="phone != null and phone != ''">phone,</if>
+            <if test="idCard != null">id_card,</if>
+            <if test="examScore != null">exam_score,</if>
+            <if test="district != null and district != ''">district,</if>
+            <if test="graduateSchool != null">graduate_school,</if>
+            <if test="parentPhone != null">parent_phone,</if>
+            <if test="referrerId != null">referrer_id,</if>
+            <if test="studentStatus != null and studentStatus != ''">student_status,</if>
+            <if test="registerSource != null and registerSource != ''">register_source,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="remark != null">remark,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="studentName != null and studentName != ''">#{studentName},</if>
+            <if test="phone != null and phone != ''">#{phone},</if>
+            <if test="idCard != null">#{idCard},</if>
+            <if test="examScore != null">#{examScore},</if>
+            <if test="district != null and district != ''">#{district},</if>
+            <if test="graduateSchool != null">#{graduateSchool},</if>
+            <if test="parentPhone != null">#{parentPhone},</if>
+            <if test="referrerId != null">#{referrerId},</if>
+            <if test="studentStatus != null and studentStatus != ''">#{studentStatus},</if>
+            <if test="registerSource != null and registerSource != ''">#{registerSource},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="remark != null">#{remark},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updateAdmStudent" parameterType="AdmStudent">
+        update adm_student
+        <set>
+            <if test="studentName != null and studentName != ''">student_name = #{studentName},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="idCard != null">id_card = #{idCard},</if>
+            <if test="examScore != null">exam_score = #{examScore},</if>
+            <if test="district != null and district != ''">district = #{district},</if>
+            <if test="graduateSchool != null">graduate_school = #{graduateSchool},</if>
+            <if test="parentPhone != null">parent_phone = #{parentPhone},</if>
+            <if test="referrerId != null">referrer_id = #{referrerId},</if>
+            <if test="studentStatus != null and studentStatus != ''">student_status = #{studentStatus},</if>
+            <if test="registerSource != null and registerSource != ''">register_source = #{registerSource},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_time = sysdate()
+        </set>
+        where student_id = #{studentId}
+    </update>
+
+    <update id="updateStudentReferrer">
+        update adm_student
+        set referrer_id = #{referrerId},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where student_id = #{studentId}
+    </update>
+
+    <delete id="deleteAdmStudentByStudentId" parameterType="Long">
+        delete from adm_student where student_id = #{studentId}
+    </delete>
+
+    <delete id="deleteAdmStudentByStudentIds" parameterType="Long">
+        delete from adm_student where student_id in
+        <foreach collection="array" item="studentId" open="(" separator="," close=")">
+            #{studentId}
+        </foreach>
+    </delete>
+</mapper>

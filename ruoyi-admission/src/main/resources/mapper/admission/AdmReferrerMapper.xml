@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.admission.mapper.AdmReferrerMapper">
+
+    <resultMap type="AdmReferrer" id="AdmReferrerResult">
+        <id     property="referrerId"   column="referrer_id"   />
+        <result property="referrerName" column="referrer_name" />
+        <result property="phone"        column="phone"         />
+        <result property="promoCode"    column="promo_code"    />
+        <result property="status"       column="status"        />
+        <result property="createBy"     column="create_by"     />
+        <result property="createTime"   column="create_time"   />
+        <result property="updateBy"     column="update_by"     />
+        <result property="updateTime"   column="update_time"   />
+        <result property="remark"       column="remark"        />
+    </resultMap>
+
+    <sql id="selectAdmReferrerVo">
+        select referrer_id, referrer_name, phone, promo_code, status,
+               create_by, create_time, update_by, update_time, remark
+        from adm_referrer
+    </sql>
+
+    <select id="selectAdmReferrerList" parameterType="AdmReferrer" resultMap="AdmReferrerResult">
+        <include refid="selectAdmReferrerVo"/>
+        <where>
+            <if test="referrerName != null and referrerName != ''">
+                AND referrer_name like concat('%', #{referrerName}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                AND phone like concat('%', #{phone}, '%')
+            </if>
+            <if test="promoCode != null and promoCode != ''">
+                AND promo_code = #{promoCode}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectAdmReferrerByReferrerId" parameterType="Long" resultMap="AdmReferrerResult">
+        <include refid="selectAdmReferrerVo"/>
+        where referrer_id = #{referrerId}
+    </select>
+
+    <select id="selectAdmReferrerByPhone" parameterType="String" resultMap="AdmReferrerResult">
+        <include refid="selectAdmReferrerVo"/>
+        where phone = #{phone} limit 1
+    </select>
+
+    <select id="selectAdmReferrerByPromoCode" parameterType="String" resultMap="AdmReferrerResult">
+        <include refid="selectAdmReferrerVo"/>
+        where promo_code = #{promoCode} limit 1
+    </select>
+
+    <select id="checkPhoneUnique" parameterType="String" resultMap="AdmReferrerResult">
+        <include refid="selectAdmReferrerVo"/>
+        where phone = #{phone} limit 1
+    </select>
+
+    <select id="checkPromoCodeUnique" parameterType="String" resultMap="AdmReferrerResult">
+        <include refid="selectAdmReferrerVo"/>
+        where promo_code = #{promoCode} limit 1
+    </select>
+
+    <insert id="insertAdmReferrer" parameterType="AdmReferrer" useGeneratedKeys="true" keyProperty="referrerId">
+        insert into adm_referrer
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="referrerName != null and referrerName != ''">referrer_name,</if>
+            <if test="phone != null and phone != ''">phone,</if>
+            <if test="promoCode != null and promoCode != ''">promo_code,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="remark != null">remark,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="referrerName != null and referrerName != ''">#{referrerName},</if>
+            <if test="phone != null and phone != ''">#{phone},</if>
+            <if test="promoCode != null and promoCode != ''">#{promoCode},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="remark != null">#{remark},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updateAdmReferrer" parameterType="AdmReferrer">
+        update adm_referrer
+        <set>
+            <if test="referrerName != null and referrerName != ''">referrer_name = #{referrerName},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="promoCode != null and promoCode != ''">promo_code = #{promoCode},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_time = sysdate()
+        </set>
+        where referrer_id = #{referrerId}
+    </update>
+
+    <delete id="deleteAdmReferrerByReferrerId" parameterType="Long">
+        delete from adm_referrer where referrer_id = #{referrerId}
+    </delete>
+
+    <delete id="deleteAdmReferrerByReferrerIds" parameterType="Long">
+        delete from adm_referrer where referrer_id in
+        <foreach collection="array" item="referrerId" open="(" separator="," close=")">
+            #{referrerId}
+        </foreach>
+    </delete>
+</mapper>
