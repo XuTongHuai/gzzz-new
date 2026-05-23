@@ -1,0 +1,146 @@
+package com.ruoyi.web.controller.h5;
+
+import java.math.BigDecimal;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import com.ruoyi.admission.domain.AdmCommission;
+import com.ruoyi.admission.domain.AdmLead;
+import com.ruoyi.admission.domain.AdmReferrer;
+import com.ruoyi.admission.domain.AdmStudent;
+import com.ruoyi.admission.domain.bo.ReferrerLoginBo;
+import com.ruoyi.admission.domain.vo.H5ReferrerStatsVo;
+import com.ruoyi.admission.service.IAdmCommissionService;
+import com.ruoyi.admission.service.IAdmLeadService;
+import com.ruoyi.admission.service.IAdmReferrerService;
+import com.ruoyi.admission.service.IAdmStudentService;
+import com.ruoyi.common.annotation.Anonymous;
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.exception.ServiceException;
+
+/**
+ * Public H5 referrer APIs.
+ */
+@Anonymous
+@RestController
+@RequestMapping("/h5/referrer")
+public class H5ReferrerController extends BaseController
+{
+    private static final String NORMAL_STATUS = "0";
+
+    private static final String INVALID_STATUS = "9";
+
+    @Autowired
+    private IAdmReferrerService admReferrerService;
+
+    @Autowired
+    private IAdmStudentService admStudentService;
+
+    @Autowired
+    private IAdmLeadService admLeadService;
+
+    @Autowired
+    private IAdmCommissionService admCommissionService;
+
+    @PostMapping("/login")
+    public AjaxResult login(@RequestBody ReferrerLoginBo bo)
+    {
+        if (bo == null)
+        {
+            throw new ServiceException("Phone is required");
+        }
+        AdmReferrer referrer = admReferrerService.selectAdmReferrerByPhone(bo.getPhone());
+        assertEnabledReferrer(referrer);
+        return success(buildStats(referrer));
+    }
+
+    @GetMapping("/{referrerId}/stats")
+    public AjaxResult stats(@PathVariable Long referrerId)
+    {
+        AdmReferrer referrer = admReferrerService.selectAdmReferrerByReferrerId(referrerId);
+        assertEnabledReferrer(referrer);
+        return success(buildStats(referrer));
+    }
+
+    @GetMapping("/{referrerId}/students")
+    public AjaxResult students(@PathVariable Long referrerId)
+    {
+        AdmReferrer referrer = admReferrerService.selectAdmReferrerByReferrerId(referrerId);
+        assertEnabledReferrer(referrer);
+
+        AdmStudent query = new AdmStudent();
+        query.setReferrerId(referrerId);
+        return success(admStudentService.selectAdmStudentList(query));
+    }
+
+    private H5ReferrerStatsVo buildStats(AdmReferrer referrer)
+    {
+        Long referrerId = referrer.getReferrerId();
+        List<AdmStudent> students = selectStudents(referrerId);
+        List<AdmLead> leads = selectLeads(referrerId);
+        List<AdmCommission> commissions = selectCommissions(referrerId);
+
+        H5ReferrerStatsVo vo = new H5ReferrerStatsVo();
+        vo.setReferrerId(referrer.getReferrerId());
+        vo.setReferrerName(referrer.getReferrerName());
+        vo.setPromoCode(referrer.getPromoCode());
+        vo.setStudentCount((long) students.size());
+        vo.setApplyCount(leads.stream().filter(lead -> !INVALID_STATUS.equals(lead.getLeadStatus())).count());
+        vo.setEnrollCount(leads.stream().filter(lead -> "3".equals(lead.getLeadStatus()) || "4".equals(lead.getLeadStatus())).count());
+        vo.setPendingCommission(sumCommission(commissions, "0"));
+        vo.setSettledCommission(sumCommission(commissions, "1"));
+        vo.setEstimatedCommission(commissions.stream()
+                .filter(commission -> !INVALID_STATUS.equals(commission.getCommissionStatus()))
+                .map(this::commissionAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
+        return vo;
+    }
+
+    private List<AdmStudent> selectStudents(Long referrerId)
+    {
+        AdmStudent query = new AdmStudent();
+        query.setReferrerId(referrerId);
+        return admStudentService.selectAdmStudentList(query);
+    }
+
+    private List<AdmLead> selectLeads(Long referrerId)
+    {
+        AdmLead query = new AdmLead();
+        query.setReferrerId(referrerId);
+        return admLeadService.selectAdmLeadList(query);
+    }
+
+    private List<AdmCommission> selectCommissions(Long referrerId)
+    {
+        AdmCommission query = new AdmCommission();
+        query.setReferrerId(referrerId);
+        return admCommissionService.selectAdmCommissionList(query);
+    }
+
+    private BigDecimal sumCommission(List<AdmCommission> commissions, String status)
+    {
+        return commissions.stream()
+                .filter(commission -> status.equals(commission.getCommissionStatus()))
+                .map(this::commissionAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private BigDecimal commissionAmount(AdmCommission commission)
+    {
+        return commission.getCommissionAmount() == null ? BigDecimal.ZERO : commission.getCommissionAmount();
+    }
+
+    private void assertEnabledReferrer(AdmReferrer referrer)
+    {
+        if (referrer == null || !NORMAL_STATUS.equals(referrer.getStatus()))
+        {
+            throw new ServiceException("Referrer is unavailable");
+        }
+    }
+}
