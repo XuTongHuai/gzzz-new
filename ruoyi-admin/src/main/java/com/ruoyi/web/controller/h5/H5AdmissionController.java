@@ -19,6 +19,7 @@ import com.ruoyi.admission.domain.bo.ApplySchoolBo;
 import com.ruoyi.admission.domain.bo.SchoolRecommendBo;
 import com.ruoyi.admission.domain.bo.StudentRegisterBo;
 import com.ruoyi.admission.domain.vo.H5SchoolVo;
+import com.ruoyi.admission.domain.vo.H5StudentVo;
 import com.ruoyi.admission.service.IAdmLeadService;
 import com.ruoyi.admission.service.IAdmMajorService;
 import com.ruoyi.admission.service.IAdmSchoolService;
@@ -53,7 +54,7 @@ public class H5AdmissionController extends BaseController
     @PostMapping("/student/register")
     public AjaxResult register(@RequestBody StudentRegisterBo bo)
     {
-        return success(admStudentService.registerByPromoCode(bo));
+        return success(toStudentVo(admStudentService.registerByPromoCode(bo)));
     }
 
     @GetMapping("/schools")
@@ -186,5 +187,27 @@ public class H5AdmissionController extends BaseController
         vo.setTuitionMax(school.getTuitionMax());
         vo.setIntro(school.getIntro());
         return vo;
+    }
+
+    private H5StudentVo toStudentVo(AdmStudent student)
+    {
+        H5StudentVo vo = new H5StudentVo();
+        vo.setStudentId(student.getStudentId());
+        vo.setStudentName(student.getStudentName());
+        vo.setPhoneMasked(maskPhone(student.getPhone()));
+        vo.setExamScore(student.getExamScore());
+        vo.setDistrict(student.getDistrict());
+        vo.setGraduateSchool(student.getGraduateSchool());
+        vo.setStudentStatus(student.getStudentStatus());
+        return vo;
+    }
+
+    private String maskPhone(String phone)
+    {
+        if (StringUtils.length(phone) < 7)
+        {
+            return phone;
+        }
+        return phone.substring(0, 3) + "****" + phone.substring(phone.length() - 4);
     }
 }

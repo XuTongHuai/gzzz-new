@@ -2,6 +2,8 @@ package com.ruoyi.web.controller.h5;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.stream.Collectors;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,6 +17,7 @@ import com.ruoyi.admission.domain.AdmReferrer;
 import com.ruoyi.admission.domain.AdmStudent;
 import com.ruoyi.admission.domain.bo.ReferrerLoginBo;
 import com.ruoyi.admission.domain.vo.H5ReferrerStatsVo;
+import com.ruoyi.admission.domain.vo.H5StudentVo;
 import com.ruoyi.admission.service.IAdmCommissionService;
 import com.ruoyi.admission.service.IAdmLeadService;
 import com.ruoyi.admission.service.IAdmReferrerService;
@@ -76,7 +79,10 @@ public class H5ReferrerController extends BaseController
 
         AdmStudent query = new AdmStudent();
         query.setReferrerId(referrerId);
-        return success(admStudentService.selectAdmStudentList(query));
+        List<H5StudentVo> studentVos = admStudentService.selectAdmStudentList(query).stream()
+                .map(this::toStudentVo)
+                .collect(Collectors.toList());
+        return success(studentVos);
     }
 
     private H5ReferrerStatsVo buildStats(AdmReferrer referrer)
@@ -134,6 +140,28 @@ public class H5ReferrerController extends BaseController
     private BigDecimal commissionAmount(AdmCommission commission)
     {
         return commission.getCommissionAmount() == null ? BigDecimal.ZERO : commission.getCommissionAmount();
+    }
+
+    private H5StudentVo toStudentVo(AdmStudent student)
+    {
+        H5StudentVo vo = new H5StudentVo();
+        vo.setStudentId(student.getStudentId());
+        vo.setStudentName(student.getStudentName());
+        vo.setPhoneMasked(maskPhone(student.getPhone()));
+        vo.setExamScore(student.getExamScore());
+        vo.setDistrict(student.getDistrict());
+        vo.setGraduateSchool(student.getGraduateSchool());
+        vo.setStudentStatus(student.getStudentStatus());
+        return vo;
+    }
+
+    private String maskPhone(String phone)
+    {
+        if (StringUtils.length(phone) < 7)
+        {
+            return phone;
+        }
+        return phone.substring(0, 3) + "****" + phone.substring(phone.length() - 4);
     }
 
     private void assertEnabledReferrer(AdmReferrer referrer)
