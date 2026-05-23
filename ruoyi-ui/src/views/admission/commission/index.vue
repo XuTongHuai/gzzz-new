@@ -140,6 +140,9 @@ export default {
     }
   },
   created() {
+    if (this.$route.query.leadId) {
+      this.queryParams.leadId = this.$route.query.leadId
+    }
     this.getList()
   },
   methods: {

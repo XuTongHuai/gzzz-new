@@ -56,7 +56,8 @@
           <el-button v-if="scope.row.leadStatus === '1'" size="mini" type="text" icon="el-icon-position" @click="handlePush(scope.row)" v-hasPermi="['admission:lead:edit']">推送</el-button>
           <el-button v-if="scope.row.leadStatus === '1' || scope.row.leadStatus === '2'" size="mini" type="text" icon="el-icon-check" @click="handleEnroll(scope.row)" v-hasPermi="['admission:lead:edit']">入学</el-button>
           <el-button v-if="scope.row.leadStatus === '1' || scope.row.leadStatus === '2'" size="mini" type="text" icon="el-icon-close" @click="handleInvalid(scope.row)" v-hasPermi="['admission:lead:edit']">无效</el-button>
-          <el-button v-if="scope.row.leadStatus === '3' || scope.row.leadStatus === '4' || scope.row.leadStatus === '9'" size="mini" type="text" icon="el-icon-view" @click="handleView(scope.row)" v-hasPermi="['admission:lead:query']">查看</el-button>
+          <el-button v-if="scope.row.leadStatus === '3'" size="mini" type="text" icon="el-icon-money" @click="handleViewCommission(scope.row)" v-hasPermi="['admission:commission:list']">查看佣金</el-button>
+          <el-button v-if="scope.row.leadStatus === '4' || scope.row.leadStatus === '9'" size="mini" type="text" icon="el-icon-view" @click="handleView(scope.row)" v-hasPermi="['admission:lead:query']">查看</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -152,6 +153,9 @@ export default {
         this.form = response.data
         this.open = true
       })
+    },
+    handleViewCommission(row) {
+      this.$router.push({ path: '/admission/commission', query: { leadId: row.leadId } })
     },
     handlePush(row) {
       this.$modal.confirm('是否确认将线索编号为"' + row.leadId + '"的数据项标记为已推送？').then(function() {
