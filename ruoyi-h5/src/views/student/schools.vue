@@ -97,25 +97,24 @@ export default {
       })
     },
     loadRecommend() {
-      if (!this.hasToken) {
-        this.$message.warning('请先登录后使用智能推荐')
-        this.$router.push({ path: '/student/login', query: { redirect: this.$route.fullPath } })
-        return
-      }
-
       this.loading = true
       this.recommendLoading = true
-      getStudentHome().then(response => {
-        const data = response.data || {}
-        const schools = data.recommendSchools || data.recommendedSchools || []
-        if (schools.length) {
-          this.schools = schools
-          return
-        }
-        return recommendSchools({}).then(recommendResponse => {
-          this.schools = this.normalizeList(recommendResponse.data)
+      const publicRecommend = () => recommendSchools({}).then(response => {
+        this.schools = this.normalizeList(response.data)
+      })
+      const request = this.hasToken
+        ? getStudentHome().then(response => {
+          const data = response.data || {}
+          const schools = data.recommendSchools || data.recommendedSchools || []
+          if (schools.length) {
+            this.schools = schools
+            return
+          }
+          return publicRecommend()
         })
-      }).finally(() => {
+        : publicRecommend()
+
+      request.finally(() => {
         this.loading = false
         this.recommendLoading = false
       })

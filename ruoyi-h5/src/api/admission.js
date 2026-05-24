@@ -35,15 +35,6 @@ export function recommendSchools(data) {
   })
 }
 
-export function applySchool(data) {
-  return request({
-    url: '/h5/admission/apply',
-    method: 'post',
-    data,
-    headers: { isToken: false }
-  })
-}
-
 export function loginReferrer(data) {
   return request({
     url: '/h5/referrer/login',
