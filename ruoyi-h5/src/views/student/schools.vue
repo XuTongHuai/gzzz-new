@@ -1,121 +1,196 @@
 <template>
-  <div class="admission-h5">
-    <div class="h5-shell">
-      <div class="h5-hero">
-        <div class="h5-kicker">学校推荐</div>
-        <h1 class="h5-title">选择一所想了解的学校</h1>
-        <p class="h5-subtitle">可先看全部学校，也可以根据已填写信息生成推荐排序。</p>
-      </div>
+  <div class="student-shell has-bottom-nav">
+    <div class="student-page">
+      <StudentAppHeader title="学校" subtitle="浏览学校，登录后可收藏和报名" />
 
-      <div class="h5-card">
-        <h2 class="h5-section-title">推荐方式</h2>
-        <el-button class="h5-primary" :loading="recommendLoading" @click="loadRecommend">智能推荐学校</el-button>
-        <el-button class="h5-secondary" :loading="listLoading" @click="loadSchools">查看全部学校</el-button>
-      </div>
-
-      <div v-loading="loading">
-        <div v-if="schools.length === 0" class="h5-card h5-empty">暂无学校信息</div>
-        <div v-for="school in schools" :key="school.schoolId" class="h5-card is-clickable" @click="goDetail(school)">
-          <div class="h5-school-cover">
-            <img v-if="school.coverImage" :src="school.coverImage" :alt="school.schoolName">
-            <span v-else>{{ school.schoolName }}</span>
-          </div>
-          <h2 class="h5-school-name">{{ school.schoolName }}</h2>
-          <div class="h5-school-meta">
-            <span>{{ school.district || '区县待完善' }}</span>
-            <span>参考分 {{ school.scoreMin || '不限' }}</span>
-            <span>{{ formatTuition(school) }}</span>
-          </div>
-          <div class="h5-tags">
-            <span v-if="school.hotMajors" class="h5-tag">{{ school.hotMajors }}</span>
-            <span class="h5-tag">{{ lodgingText(school.lodging) }}</span>
-            <span v-if="school.matchScore !== undefined && school.matchScore !== null" class="h5-tag is-cta">匹配 {{ school.matchScore }} 分</span>
-          </div>
-          <div v-if="school.matchText" class="h5-match">
-            <span>{{ matchText(school.matchText) }}</span>
-            <span>查看</span>
-          </div>
+      <section class="student-card student-school-tools">
+        <el-input
+          v-model.trim="keyword"
+          clearable
+          prefix-icon="el-icon-search"
+          placeholder="搜索学校名称"
+        />
+        <div class="student-school-tool-actions">
+          <el-button class="student-primary-button" :loading="recommendLoading" @click="loadRecommend">
+            智能推荐学校
+          </el-button>
+          <el-button class="student-secondary-button" :loading="listLoading" @click="loadSchools">
+            全部学校
+          </el-button>
         </div>
+      </section>
+
+      <div v-loading="loading" class="student-school-list">
+        <SchoolCard
+          v-for="school in filteredSchools"
+          :key="school.schoolId"
+          :school="school"
+          :favorite="isFavorite(school)"
+          :favorite-loading="favoriteLoadingId === school.schoolId"
+          @open="goDetail"
+          @favorite="toggleFavorite"
+        />
+        <section v-if="!loading && filteredSchools.length === 0" class="student-card">
+          <EmptyState
+            title="暂无学校信息"
+            description="换个关键词试试，或查看全部学校。"
+            action-text="查看全部学校"
+            @action="loadSchools"
+          />
+        </section>
       </div>
     </div>
+    <StudentBottomNav />
   </div>
 </template>
 
 <script>
+import StudentAppHeader from '@/components/StudentAppHeader'
+import StudentBottomNav from '@/components/StudentBottomNav'
+import SchoolCard from '@/components/SchoolCard'
+import EmptyState from '@/components/EmptyState'
 import { listH5Schools, recommendSchools } from '@/api/admission'
+import { cancelFavoriteSchool, favoriteSchool, getStudentHome, listStudentFavorites } from '@/api/student'
+import { getStudentToken } from '@/utils/auth'
 
 export default {
   name: 'H5StudentSchools',
+  components: { StudentAppHeader, StudentBottomNav, SchoolCard, EmptyState },
   data() {
     return {
-      studentId: '',
+      keyword: '',
       schools: [],
+      favoriteIds: [],
       loading: false,
       listLoading: false,
-      recommendLoading: false
+      recommendLoading: false,
+      favoriteLoadingId: null
+    }
+  },
+  computed: {
+    hasToken() {
+      return !!getStudentToken()
+    },
+    filteredSchools() {
+      const keyword = this.keyword.trim()
+      if (!keyword) {
+        return this.schools
+      }
+      return this.schools.filter(school => (school.schoolName || school.name || '').indexOf(keyword) !== -1)
     }
   },
   created() {
-    this.studentId = sessionStorage.getItem('adm_student_id')
     this.loadSchools()
+    if (this.hasToken) {
+      this.loadFavorites()
+    }
   },
   methods: {
     loadSchools() {
       this.loading = true
       this.listLoading = true
-      listH5Schools({ studentId: this.studentId }).then(response => {
-        this.schools = response.data || []
+      listH5Schools().then(response => {
+        this.schools = this.normalizeList(response.data)
       }).finally(() => {
         this.loading = false
         this.listLoading = false
       })
     },
     loadRecommend() {
-      if (!this.studentId) {
-        this.$message.warning('请先完成学生信息登记')
-        this.$router.push('/student/register')
+      if (!this.hasToken) {
+        this.$message.warning('请先登录后使用智能推荐')
+        this.$router.push({ path: '/student/login', query: { redirect: this.$route.fullPath } })
         return
       }
+
       this.loading = true
       this.recommendLoading = true
-      recommendSchools({ studentId: this.studentId }).then(response => {
-        this.schools = response.data || []
+      getStudentHome().then(response => {
+        const data = response.data || {}
+        const schools = data.recommendSchools || data.recommendedSchools || []
+        if (schools.length) {
+          this.schools = schools
+          return
+        }
+        return recommendSchools({}).then(recommendResponse => {
+          this.schools = this.normalizeList(recommendResponse.data)
+        })
       }).finally(() => {
         this.loading = false
         this.recommendLoading = false
       })
     },
+    loadFavorites() {
+      listStudentFavorites().then(response => {
+        this.favoriteIds = this.normalizeList(response.data)
+          .map(item => item.schoolId || (item.school && item.school.schoolId))
+          .filter(Boolean)
+      })
+    },
+    normalizeList(data) {
+      if (Array.isArray(data)) {
+        return data
+      }
+      return (data && (data.rows || data.list || data.records)) || []
+    },
+    isFavorite(school) {
+      return this.favoriteIds.indexOf(school.schoolId) !== -1
+    },
     goDetail(school) {
       this.$router.push('/student/school/' + school.schoolId)
     },
-    formatTuition(school) {
-      if (school.tuitionMin && school.tuitionMax) {
-        return school.tuitionMin + '-' + school.tuitionMax + '元'
+    toggleFavorite(school) {
+      if (!this.hasToken) {
+        this.$router.push({ path: '/student/login', query: { redirect: this.$route.fullPath } })
+        return
       }
-      if (school.tuitionMin) {
-        return school.tuitionMin + '元起'
-      }
-      return '学费待咨询'
-    },
-    lodgingText(value) {
-      if (value === '1') {
-        return '可住宿'
-      }
-      if (value === '2') {
-        return '不住宿'
-      }
-      return '住宿待确认'
-    },
-    matchText(value) {
-      const map = {
-        score: '分数匹配',
-        district: '区县匹配',
-        lodging: '住宿匹配',
-        tuition: '预算匹配',
-        major: '专业匹配'
-      }
-      return value.split(',').map(item => map[item] || item).join(' · ')
+
+      const favorite = this.isFavorite(school)
+      this.favoriteLoadingId = school.schoolId
+      const request = favorite ? cancelFavoriteSchool(school.schoolId) : favoriteSchool(school.schoolId)
+      request.then(() => {
+        if (favorite) {
+          this.favoriteIds = this.favoriteIds.filter(id => id !== school.schoolId)
+          this.$message.success('已取消收藏')
+          return
+        }
+        this.favoriteIds = this.favoriteIds.concat(school.schoolId)
+        this.$message.success('已收藏')
+      }).finally(() => {
+        this.favoriteLoadingId = null
+      })
     }
   }
 }
 </script>
+
+<style scoped>
+.student-school-tools {
+  display: grid;
+  gap: 12px;
+}
+
+.student-school-tool-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.student-school-tool-actions .student-primary-button,
+.student-school-tool-actions .student-secondary-button {
+  min-width: 0;
+  margin-top: 0;
+}
+
+.student-secondary-button {
+  min-height: 44px;
+  border-radius: var(--student-radius);
+  font-weight: 700;
+}
+
+.student-school-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+</style>
