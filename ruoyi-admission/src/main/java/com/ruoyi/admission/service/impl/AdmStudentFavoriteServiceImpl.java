@@ -2,6 +2,7 @@ package com.ruoyi.admission.service.impl;
 
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import com.ruoyi.admission.domain.AdmSchool;
 import com.ruoyi.admission.domain.AdmStudentFavorite;
@@ -42,7 +43,14 @@ public class AdmStudentFavoriteServiceImpl implements IAdmStudentFavoriteService
         AdmStudentFavorite favorite = new AdmStudentFavorite();
         favorite.setStudentId(studentId);
         favorite.setSchoolId(schoolId);
-        return favoriteMapper.insertAdmStudentFavorite(favorite);
+        try
+        {
+            return favoriteMapper.insertAdmStudentFavorite(favorite);
+        }
+        catch (DuplicateKeyException e)
+        {
+            return 1;
+        }
     }
 
     @Override

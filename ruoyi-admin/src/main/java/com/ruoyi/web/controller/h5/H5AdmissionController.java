@@ -21,7 +21,6 @@ import com.ruoyi.admission.domain.bo.StudentRegisterBo;
 import com.ruoyi.admission.domain.vo.H5MajorVo;
 import com.ruoyi.admission.domain.vo.H5SchoolVo;
 import com.ruoyi.admission.domain.vo.H5StudentVo;
-import com.ruoyi.admission.service.IAdmLeadService;
 import com.ruoyi.admission.service.IAdmMajorService;
 import com.ruoyi.admission.service.IAdmSchoolService;
 import com.ruoyi.admission.service.IAdmStudentService;
@@ -48,9 +47,6 @@ public class H5AdmissionController extends BaseController
 
     @Autowired
     private IAdmMajorService admMajorService;
-
-    @Autowired
-    private IAdmLeadService admLeadService;
 
     @PostMapping("/student/register")
     public AjaxResult register(@RequestBody StudentRegisterBo bo)
@@ -96,7 +92,7 @@ public class H5AdmissionController extends BaseController
     @PostMapping("/apply")
     public AjaxResult apply(@RequestBody ApplySchoolBo bo)
     {
-        return success(admLeadService.applySchool(bo));
+        throw new ServiceException("请登录后报名");
     }
 
     private List<AdmSchool> selectEnabledSchools()

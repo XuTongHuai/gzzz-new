@@ -1,5 +1,6 @@
 package com.ruoyi.web.controller.h5;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
@@ -69,6 +70,8 @@ public class H5StudentController extends BaseController
         vo.setLead(toLeadVo(admLeadService.selectValidLeadByStudentId(studentId)));
         vo.setFavoriteCount(admStudentFavoriteService.countByStudentId(studentId));
         vo.setRecommendSchools(selectEnabledSchools().stream()
+                .sorted(Comparator.comparing(AdmSchool::getCreateTime, Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(AdmSchool::getSchoolId, Comparator.nullsLast(Comparator.reverseOrder())))
                 .limit(3)
                 .map(this::toSchoolVo)
                 .collect(Collectors.toList()));
@@ -130,6 +133,10 @@ public class H5StudentController extends BaseController
     public AjaxResult apply(HttpServletRequest request, @RequestBody ApplySchoolBo bo)
     {
         Long studentId = h5StudentTokenService.requireStudentId(request);
+        if (bo == null || bo.getSchoolId() == null)
+        {
+            throw new ServiceException("报名学校不能为空");
+        }
         return success(toLeadVo(admLeadService.applySchoolByStudentId(studentId, bo.getSchoolId(), bo.getRemark())));
     }
 

@@ -18,6 +18,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DuplicateKeyException;
 
 @ExtendWith(MockitoExtension.class)
 class AdmStudentFavoriteServiceImplTest
@@ -78,6 +79,19 @@ class AdmStudentFavoriteServiceImplTest
         assertEquals(1, rows);
         assertEquals(100L, favorite.getStudentId());
         assertEquals(9001L, favorite.getSchoolId());
+    }
+
+    @Test
+    void favoriteSchoolTreatsDuplicateKeyAsSuccess()
+    {
+        when(admSchoolMapper.selectAdmSchoolBySchoolId(9001L)).thenReturn(enabledSchool());
+        when(favoriteMapper.selectByStudentIdAndSchoolId(100L, 9001L)).thenReturn(null);
+        when(favoriteMapper.insertAdmStudentFavorite(any(AdmStudentFavorite.class)))
+                .thenThrow(new DuplicateKeyException("duplicate favorite"));
+
+        int rows = service.favoriteSchool(100L, 9001L);
+
+        assertEquals(1, rows);
     }
 
     private AdmSchool enabledSchool()
