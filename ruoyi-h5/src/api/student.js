@@ -62,17 +62,16 @@ export function getStudentLead() {
 
 export function applyStudentSchool(data) {
   return request({
-    url: '/h5/student/apply',
+    url: '/h5/student/lead/apply',
     method: 'post',
     data
   })
 }
 
-export function getPromoReferrer(code) {
+export function getPromoReferrer(promoCode) {
   return request({
-    url: '/h5/student/promo/referrer',
+    url: '/h5/referrer/promo/' + promoCode,
     method: 'get',
-    params: { code },
     headers: { isToken: false }
   })
 }

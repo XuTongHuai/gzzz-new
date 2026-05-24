@@ -27,7 +27,7 @@ export function logoutStudent() {
 
 export function sendResetCode(data) {
   return request({
-    url: '/h5/student/auth/reset-code',
+    url: '/h5/student/auth/send-reset-code',
     method: 'post',
     data,
     headers: { isToken: false }
