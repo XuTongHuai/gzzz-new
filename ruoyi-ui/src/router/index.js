@@ -72,6 +72,26 @@ export const constantRoutes = [
     hidden: true
   },
   {
+    path: '/h5/referrer/login',
+    component: () => import('@/views/h5/admission/referrer/login'),
+    hidden: true
+  },
+  {
+    path: '/h5/referrer/dashboard',
+    component: () => import('@/views/h5/admission/referrer/dashboard'),
+    hidden: true
+  },
+  {
+    path: '/h5/referrer/promo',
+    component: () => import('@/views/h5/admission/referrer/promo'),
+    hidden: true
+  },
+  {
+    path: '/h5/referrer/students',
+    component: () => import('@/views/h5/admission/referrer/students'),
+    hidden: true
+  },
+  {
     path: '/404',
     component: () => import('@/views/error/404'),
     hidden: true

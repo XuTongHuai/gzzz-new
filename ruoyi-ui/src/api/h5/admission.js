@@ -43,3 +43,28 @@ export function applySchool(data) {
     headers: { isToken: false }
   })
 }
+
+export function loginReferrer(data) {
+  return request({
+    url: '/h5/referrer/login',
+    method: 'post',
+    data,
+    headers: { isToken: false }
+  })
+}
+
+export function getReferrerStats(referrerId) {
+  return request({
+    url: '/h5/referrer/' + referrerId + '/stats',
+    method: 'get',
+    headers: { isToken: false }
+  })
+}
+
+export function listReferrerStudents(referrerId) {
+  return request({
+    url: '/h5/referrer/' + referrerId + '/students',
+    method: 'get',
+    headers: { isToken: false }
+  })
+}
