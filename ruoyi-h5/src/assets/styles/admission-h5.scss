@@ -1,3 +1,37 @@
+.h5-app-root {
+  min-height: 100vh;
+}
+
+:root {
+  --student-primary: #075985;
+  --student-primary-strong: #0c4a6e;
+  --student-secondary: #38bdf8;
+  --student-accent-green: #16a34a;
+  --student-accent-orange: #f97316;
+  --student-bg: #f6fbff;
+  --student-surface: #ffffff;
+  --student-surface-soft: #eef8fd;
+  --student-border: #cfe8f3;
+  --student-text: #102033;
+  --student-text-muted: #5a6f7f;
+  --student-shadow: 0 8px 22px rgba(7, 89, 133, 0.08);
+  --student-radius: 8px;
+  --student-nav-height: 64px;
+}
+
+html,
+body {
+  min-width: 320px;
+  margin: 0;
+  background: var(--student-bg);
+  color: var(--student-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 .admission-h5 {
   min-height: 100vh;
   padding: 18px 16px 28px;
@@ -271,5 +305,354 @@
     .h5-title {
       font-size: 34px;
     }
+  }
+}
+
+.student-shell {
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: linear-gradient(180deg, #f6fbff 0%, #eef8fd 100%);
+  color: var(--student-text);
+}
+
+.student-shell.has-bottom-nav {
+  padding-bottom: calc(var(--student-nav-height) + env(safe-area-inset-bottom));
+}
+
+.student-page {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 14px 16px 24px;
+}
+
+.student-card {
+  width: 100%;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--student-border);
+  border-radius: var(--student-radius);
+  background: var(--student-surface);
+  box-shadow: var(--student-shadow);
+}
+
+.student-primary-button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 16px;
+  border-color: var(--student-accent-orange);
+  border-radius: var(--student-radius);
+  background: var(--student-accent-orange);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.student-primary-button:hover,
+.student-primary-button:focus {
+  border-color: #ea580c;
+  background: #ea580c;
+  color: #fff;
+}
+
+.student-app-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 54px;
+  gap: 10px;
+  padding: 4px 0 10px;
+}
+
+.student-app-header__back,
+.student-app-header__action,
+.student-favorite-button,
+.student-bottom-nav__item {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.student-app-header__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--student-border);
+  border-radius: var(--student-radius);
+  background: #fff;
+  color: var(--student-primary);
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.student-app-header__back:active {
+  border-color: var(--student-secondary);
+  background: var(--student-surface-soft);
+}
+
+.student-app-header__content {
+  min-width: 0;
+}
+
+.student-app-header h1 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--student-text);
+  font-size: 20px;
+  line-height: 1.32;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.student-app-header p {
+  margin: 4px 0 0;
+  overflow: hidden;
+  color: var(--student-text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.student-app-header__right {
+  min-width: 44px;
+  text-align: right;
+}
+
+.student-app-header__action {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--student-radius);
+  color: var(--student-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.student-empty-state {
+  display: flex;
+  min-height: 188px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 4px;
+  text-align: center;
+}
+
+.student-empty-state__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--student-radius);
+  background: var(--student-surface-soft);
+  color: var(--student-primary);
+  font-size: 24px;
+}
+
+.student-empty-state h2 {
+  margin: 14px 0 0;
+  color: var(--student-text);
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+.student-empty-state p {
+  max-width: 280px;
+  margin: 8px auto 0;
+  color: var(--student-text-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.student-bottom-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  height: calc(var(--student-nav-height) + env(safe-area-inset-bottom));
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--student-border);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+}
+
+.student-bottom-nav__item {
+  display: flex;
+  min-width: 0;
+  height: 52px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: var(--student-radius);
+  color: var(--student-text-muted);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.student-bottom-nav__item i {
+  height: 20px;
+  font-size: 20px;
+  line-height: 20px;
+}
+
+.student-bottom-nav__item span {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.student-bottom-nav__item.is-active {
+  background: var(--student-surface-soft);
+  color: var(--student-primary);
+  font-weight: 700;
+}
+
+.student-school-card {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--student-border);
+  border-radius: var(--student-radius);
+  background: var(--student-surface);
+  box-shadow: var(--student-shadow);
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.student-school-card:active {
+  border-color: var(--student-secondary);
+  box-shadow: 0 4px 14px rgba(7, 89, 133, 0.08);
+}
+
+.student-school-card__cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--student-primary) 0%, var(--student-secondary) 100%);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.student-school-card__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.student-school-card__body {
+  padding: 14px;
+}
+
+.student-school-card__main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.student-school-card h2 {
+  min-width: 0;
+  margin: 0;
+  color: var(--student-text);
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 800;
+}
+
+.student-school-card__meta,
+.student-school-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.student-school-card__meta {
+  margin-top: 8px;
+  color: var(--student-text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.student-school-card__intro {
+  display: -webkit-box;
+  margin: 10px 0 0;
+  overflow: hidden;
+  color: var(--student-text-muted);
+  font-size: 14px;
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.student-school-card__tags {
+  margin-top: 12px;
+}
+
+.student-school-card__tags span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  max-width: 100%;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: var(--student-radius);
+  background: var(--student-surface-soft);
+  color: var(--student-primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.student-favorite-button {
+  display: inline-flex;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--student-border);
+  border-radius: var(--student-radius);
+  background: #fff;
+  color: var(--student-text-muted);
+  font-size: 19px;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.student-favorite-button.is-active {
+  border-color: rgba(249, 115, 22, 0.34);
+  background: #fff7ed;
+  color: var(--student-accent-orange);
+}
+
+.student-favorite-button.is-loading {
+  color: var(--student-primary);
+  cursor: default;
+}
+
+.student-favorite-button:disabled {
+  opacity: 0.7;
+}
+
+@media (min-width: 640px) {
+  .student-page {
+    padding-top: 24px;
   }
 }

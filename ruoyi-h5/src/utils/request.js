@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { Message } from 'element-ui'
+import { getStudentToken, clearStudentAuth } from '@/utils/auth'
 
 const service = axios.create({
   baseURL: process.env.VUE_APP_BASE_API,
@@ -7,6 +8,12 @@ const service = axios.create({
 })
 
 service.interceptors.request.use(config => {
+  const token = getStudentToken()
+  config.headers = config.headers || {}
+  const isToken = config.headers.isToken !== false
+  if (isToken && token && !config.headers.Authorization && !config.headers.authorization) {
+    config.headers.Authorization = 'Bearer ' + token
+  }
   return config
 }, error => {
   return Promise.reject(error)
@@ -17,6 +24,9 @@ service.interceptors.response.use(response => {
   const code = data.code || 200
   const msg = data.msg || '系统异常'
   if (code !== 200) {
+    if (code === 401) {
+      clearStudentAuth()
+    }
     Message({ message: msg, type: 'error', duration: 5 * 1000 })
     return Promise.reject(new Error(msg))
   }

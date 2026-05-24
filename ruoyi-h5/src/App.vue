@@ -1,5 +1,7 @@
 <template>
-  <router-view />
+  <div class="h5-app-root">
+    <router-view />
+  </div>
 </template>
 
 <script>

@@ -1,18 +1,31 @@
 import Vue from 'vue'
 import Router from 'vue-router'
+import { getStudentToken } from '@/utils/auth'
 
 Vue.use(Router)
 
-export default new Router({
+const router = new Router({
   mode: 'hash',
   routes: [
     {
       path: '/',
-      redirect: '/student/register'
+      redirect: '/student/home'
+    },
+    {
+      path: '/student/login',
+      component: () => import('@/views/student/login')
+    },
+    {
+      path: '/student/forgot-password',
+      component: () => import('@/views/student/forgotPassword')
     },
     {
       path: '/student/register',
       component: () => import('@/views/student/register')
+    },
+    {
+      path: '/student/home',
+      component: () => import('@/views/student/home')
     },
     {
       path: '/student/schools',
@@ -25,6 +38,26 @@ export default new Router({
     {
       path: '/student/success',
       component: () => import('@/views/student/success')
+    },
+    {
+      path: '/student/profile',
+      component: () => import('@/views/student/profile'),
+      meta: { requiresStudentAuth: true }
+    },
+    {
+      path: '/student/favorites',
+      component: () => import('@/views/student/favorites'),
+      meta: { requiresStudentAuth: true }
+    },
+    {
+      path: '/student/lead',
+      component: () => import('@/views/student/lead'),
+      meta: { requiresStudentAuth: true }
+    },
+    {
+      path: '/student/bind-referrer',
+      component: () => import('@/views/student/bindReferrer'),
+      meta: { requiresStudentAuth: true }
     },
     {
       path: '/referrer/login',
@@ -44,3 +77,19 @@ export default new Router({
     }
   ]
 })
+
+router.beforeEach((to, from, next) => {
+  if (to.matched.some(record => record.meta.requiresStudentAuth) && !getStudentToken()) {
+    next({
+      path: '/student/login',
+      query: {
+        redirect: to.fullPath,
+        code: to.query.code
+      }
+    })
+    return
+  }
+  next()
+})
+
+export default router
