@@ -2,6 +2,7 @@ package com.ruoyi.admission.domain;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -58,6 +59,7 @@ public class AdmStudent extends BaseEntity
     private String registerSource;
 
     /** 学生端密码哈希 */
+    @JsonIgnore
     private String passwordHash;
 
     /** 学生端登录状态（0正常 1禁用） */
@@ -237,7 +239,6 @@ public class AdmStudent extends BaseEntity
             .append("referrerId", getReferrerId())
             .append("studentStatus", getStudentStatus())
             .append("registerSource", getRegisterSource())
-            .append("passwordHash", getPasswordHash())
             .append("loginStatus", getLoginStatus())
             .append("lastLoginTime", getLastLoginTime())
             .append("pwdUpdateTime", getPwdUpdateTime())

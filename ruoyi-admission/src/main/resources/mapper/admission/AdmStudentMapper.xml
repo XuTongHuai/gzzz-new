@@ -127,7 +127,6 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="parentPhone != null">parent_phone = #{parentPhone},</if>
             <if test="studentStatus != null and studentStatus != ''">student_status = #{studentStatus},</if>
             <if test="registerSource != null and registerSource != ''">register_source = #{registerSource},</if>
-            <if test="passwordHash != null and passwordHash != ''">password_hash = #{passwordHash},</if>
             <if test="loginStatus != null and loginStatus != ''">login_status = #{loginStatus},</if>
             <if test="lastLoginTime != null">last_login_time = #{lastLoginTime},</if>
             <if test="pwdUpdateTime != null">pwd_update_time = #{pwdUpdateTime},</if>

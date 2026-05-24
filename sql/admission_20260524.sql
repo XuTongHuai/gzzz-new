@@ -133,7 +133,7 @@ create table if not exists adm_student_favorite (
   create_time datetime comment '收藏时间',
   primary key (favorite_id),
   unique key uk_adm_student_favorite (student_id, school_id),
-  key idx_adm_favorite_student (student_id),
+  key idx_adm_favorite_student_time (student_id, create_time),
   key idx_adm_favorite_school (school_id)
 ) engine=innodb auto_increment=100 comment='学生收藏学校表';
 
