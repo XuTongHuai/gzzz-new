@@ -16,6 +16,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="referrerId"     column="referrer_id"     />
         <result property="studentStatus"  column="student_status"  />
         <result property="registerSource" column="register_source" />
+        <result property="passwordHash"   column="password_hash"   />
+        <result property="loginStatus"    column="login_status"    />
+        <result property="lastLoginTime"  column="last_login_time" />
+        <result property="pwdUpdateTime"  column="pwd_update_time" />
         <result property="createBy"       column="create_by"       />
         <result property="createTime"     column="create_time"     />
         <result property="updateBy"       column="update_by"       />
@@ -26,6 +30,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <sql id="selectAdmStudentVo">
         select student_id, student_name, phone, id_card, exam_score, district, graduate_school,
                parent_phone, referrer_id, student_status, register_source,
+               password_hash, login_status, last_login_time, pwd_update_time,
                create_by, create_time, update_by, update_time, remark
         from adm_student
     </sql>
@@ -81,6 +86,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="referrerId != null">referrer_id,</if>
             <if test="studentStatus != null and studentStatus != ''">student_status,</if>
             <if test="registerSource != null and registerSource != ''">register_source,</if>
+            <if test="passwordHash != null and passwordHash != ''">password_hash,</if>
+            <if test="loginStatus != null and loginStatus != ''">login_status,</if>
+            <if test="lastLoginTime != null">last_login_time,</if>
+            <if test="pwdUpdateTime != null">pwd_update_time,</if>
             <if test="createBy != null and createBy != ''">create_by,</if>
             <if test="remark != null">remark,</if>
             create_time
@@ -96,6 +105,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="referrerId != null">#{referrerId},</if>
             <if test="studentStatus != null and studentStatus != ''">#{studentStatus},</if>
             <if test="registerSource != null and registerSource != ''">#{registerSource},</if>
+            <if test="passwordHash != null and passwordHash != ''">#{passwordHash},</if>
+            <if test="loginStatus != null and loginStatus != ''">#{loginStatus},</if>
+            <if test="lastLoginTime != null">#{lastLoginTime},</if>
+            <if test="pwdUpdateTime != null">#{pwdUpdateTime},</if>
             <if test="createBy != null and createBy != ''">#{createBy},</if>
             <if test="remark != null">#{remark},</if>
             sysdate()
@@ -114,6 +127,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="parentPhone != null">parent_phone = #{parentPhone},</if>
             <if test="studentStatus != null and studentStatus != ''">student_status = #{studentStatus},</if>
             <if test="registerSource != null and registerSource != ''">register_source = #{registerSource},</if>
+            <if test="passwordHash != null and passwordHash != ''">password_hash = #{passwordHash},</if>
+            <if test="loginStatus != null and loginStatus != ''">login_status = #{loginStatus},</if>
+            <if test="lastLoginTime != null">last_login_time = #{lastLoginTime},</if>
+            <if test="pwdUpdateTime != null">pwd_update_time = #{pwdUpdateTime},</if>
             <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
             <if test="remark != null">remark = #{remark},</if>
             update_time = sysdate()
@@ -124,6 +141,29 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <update id="updateStudentReferrer">
         update adm_student
         set referrer_id = #{referrerId},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where student_id = #{studentId}
+    </update>
+
+    <update id="updateStudentPassword">
+        update adm_student
+        set password_hash = #{passwordHash},
+            pwd_update_time = sysdate(),
+            update_time = sysdate()
+        where student_id = #{studentId}
+    </update>
+
+    <update id="updateStudentLoginInfo">
+        update adm_student
+        set last_login_time = sysdate(),
+            update_time = sysdate()
+        where student_id = #{studentId}
+    </update>
+
+    <update id="updateStudentLoginStatus">
+        update adm_student
+        set login_status = #{loginStatus},
             update_by = #{updateBy},
             update_time = sysdate()
         where student_id = #{studentId}

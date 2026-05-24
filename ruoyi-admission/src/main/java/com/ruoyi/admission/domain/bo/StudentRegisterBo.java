@@ -19,6 +19,8 @@ public class StudentRegisterBo
 
     private String promoCode;
 
+    private String password;
+
     public String getStudentName()
     {
         return studentName;
@@ -87,5 +89,15 @@ public class StudentRegisterBo
     public void setPromoCode(String promoCode)
     {
         this.promoCode = promoCode;
+    }
+
+    public String getPassword()
+    {
+        return password;
+    }
+
+    public void setPassword(String password)
+    {
+        this.password = password;
     }
 }

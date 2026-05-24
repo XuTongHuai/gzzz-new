@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.admission.mapper.AdmStudentFavoriteMapper">
+
+    <resultMap type="AdmStudentFavorite" id="AdmStudentFavoriteResult">
+        <id property="favoriteId" column="favorite_id" />
+        <result property="studentId" column="student_id" />
+        <result property="schoolId" column="school_id" />
+        <result property="createTime" column="create_time" />
+    </resultMap>
+
+    <select id="selectByStudentIdAndSchoolId" resultMap="AdmStudentFavoriteResult">
+        select favorite_id, student_id, school_id, create_time
+        from adm_student_favorite
+        where student_id = #{studentId} and school_id = #{schoolId}
+        limit 1
+    </select>
+
+    <select id="selectFavoriteSchoolsByStudentId" resultMap="com.ruoyi.admission.mapper.AdmSchoolMapper.AdmSchoolResult">
+        select s.*
+        from adm_student_favorite f
+        inner join adm_school s on s.school_id = f.school_id
+        where f.student_id = #{studentId}
+          and s.status = '0'
+        order by f.create_time desc
+    </select>
+
+    <insert id="insertAdmStudentFavorite" parameterType="AdmStudentFavorite" useGeneratedKeys="true" keyProperty="favoriteId">
+        insert into adm_student_favorite (student_id, school_id, create_time)
+        values (#{studentId}, #{schoolId}, sysdate())
+    </insert>
+
+    <delete id="deleteByStudentIdAndSchoolId">
+        delete from adm_student_favorite
+        where student_id = #{studentId} and school_id = #{schoolId}
+    </delete>
+
+    <select id="countByStudentId" resultType="int">
+        select count(1)
+        from adm_student_favorite
+        where student_id = #{studentId}
+    </select>
+</mapper>

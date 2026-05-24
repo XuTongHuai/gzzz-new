@@ -89,6 +89,10 @@ create table if not exists adm_student (
   referrer_id bigint(20) default null comment '绑定介绍人ID',
   student_status char(1) default '0' comment '学生状态（0未报名 1已报名 2已入学 9无效）',
   register_source varchar(20) default 'h5' comment '注册来源',
+  password_hash varchar(255) default null comment '学生端密码哈希',
+  login_status char(1) default '0' comment '学生端登录状态（0正常 1禁用）',
+  last_login_time datetime default null comment '最后登录时间',
+  pwd_update_time datetime default null comment '密码更新时间',
   create_by varchar(64) default '' comment '创建者',
   create_time datetime comment '创建时间',
   update_by varchar(64) default '' comment '更新者',
@@ -97,7 +101,8 @@ create table if not exists adm_student (
   primary key (student_id),
   unique key uk_adm_student_phone (phone),
   key idx_adm_student_referrer (referrer_id),
-  key idx_adm_student_status (student_status)
+  key idx_adm_student_status (student_status),
+  key idx_adm_student_login_status (login_status)
 ) engine=innodb auto_increment=100 comment='招生学生表';
 
 -- ----------------------------
@@ -119,7 +124,21 @@ create table if not exists adm_recommend_preference (
 ) engine=innodb auto_increment=100 comment='学生推荐偏好表';
 
 -- ----------------------------
--- 6、招生报名线索表
+-- 6、学生收藏学校表
+-- ----------------------------
+create table if not exists adm_student_favorite (
+  favorite_id bigint(20) not null auto_increment comment '收藏ID',
+  student_id bigint(20) not null comment '学生ID',
+  school_id bigint(20) not null comment '学校ID',
+  create_time datetime comment '收藏时间',
+  primary key (favorite_id),
+  unique key uk_adm_student_favorite (student_id, school_id),
+  key idx_adm_favorite_student (student_id),
+  key idx_adm_favorite_school (school_id)
+) engine=innodb auto_increment=100 comment='学生收藏学校表';
+
+-- ----------------------------
+-- 7、招生报名线索表
 -- ----------------------------
 create table if not exists adm_lead (
   lead_id bigint(20) not null auto_increment comment '线索ID',
@@ -143,7 +162,7 @@ create table if not exists adm_lead (
 ) engine=innodb auto_increment=100 comment='招生报名线索表';
 
 -- ----------------------------
--- 7、招生佣金记录表
+-- 8、招生佣金记录表
 -- ----------------------------
 create table if not exists adm_commission (
   commission_id bigint(20) not null auto_increment comment '佣金ID',
@@ -168,7 +187,7 @@ create table if not exists adm_commission (
 ) engine=innodb auto_increment=100 comment='招生佣金记录表';
 
 -- ----------------------------
--- 8、招生字典数据
+-- 9、招生字典数据
 -- ----------------------------
 delete from sys_dict_data where dict_type in (
   'adm_referrer_status',
@@ -255,7 +274,7 @@ insert into sys_dict_data (dict_sort, dict_label, dict_value, dict_type, css_cla
 values (2, '是', '1', 'adm_hot_flag', '', 'success', 'N', '0', 'admin', sysdate(), '', null, '是');
 
 -- ----------------------------
--- 9、招生管理菜单和按钮权限
+-- 10、招生管理菜单和按钮权限
 -- ----------------------------
 delete from sys_role_menu where menu_id in (
   2200, 2201, 2202, 2203, 2204, 2205, 2206,

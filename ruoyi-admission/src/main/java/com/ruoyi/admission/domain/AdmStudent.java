@@ -1,5 +1,7 @@
 package com.ruoyi.admission.domain;
 
+import java.util.Date;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -54,6 +56,22 @@ public class AdmStudent extends BaseEntity
     /** 注册来源 */
     @Excel(name = "注册来源")
     private String registerSource;
+
+    /** 学生端密码哈希 */
+    private String passwordHash;
+
+    /** 学生端登录状态（0正常 1禁用） */
+    @Excel(name = "登录状态", readConverterExp = "0=正常,1=禁用")
+    private String loginStatus;
+
+    /** 最后登录时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "最后登录时间", width = 30, dateFormat = "yyyy-MM-dd HH:mm:ss")
+    private Date lastLoginTime;
+
+    /** 密码更新时间 */
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date pwdUpdateTime;
 
     public Long getStudentId()
     {
@@ -165,6 +183,46 @@ public class AdmStudent extends BaseEntity
         this.registerSource = registerSource;
     }
 
+    public String getPasswordHash()
+    {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash)
+    {
+        this.passwordHash = passwordHash;
+    }
+
+    public String getLoginStatus()
+    {
+        return loginStatus;
+    }
+
+    public void setLoginStatus(String loginStatus)
+    {
+        this.loginStatus = loginStatus;
+    }
+
+    public Date getLastLoginTime()
+    {
+        return lastLoginTime;
+    }
+
+    public void setLastLoginTime(Date lastLoginTime)
+    {
+        this.lastLoginTime = lastLoginTime;
+    }
+
+    public Date getPwdUpdateTime()
+    {
+        return pwdUpdateTime;
+    }
+
+    public void setPwdUpdateTime(Date pwdUpdateTime)
+    {
+        this.pwdUpdateTime = pwdUpdateTime;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
@@ -179,6 +237,10 @@ public class AdmStudent extends BaseEntity
             .append("referrerId", getReferrerId())
             .append("studentStatus", getStudentStatus())
             .append("registerSource", getRegisterSource())
+            .append("passwordHash", getPasswordHash())
+            .append("loginStatus", getLoginStatus())
+            .append("lastLoginTime", getLastLoginTime())
+            .append("pwdUpdateTime", getPwdUpdateTime())
             .append("createBy", getCreateBy())
             .append("createTime", getCreateTime())
             .append("updateBy", getUpdateBy())
