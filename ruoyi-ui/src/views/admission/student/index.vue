@@ -121,7 +121,7 @@
       </div>
     </el-dialog>
 
-    <el-dialog title="重置学生密码" :visible.sync="passwordOpen" width="420px" append-to-body>
+    <el-dialog title="重置学生密码" :visible.sync="passwordOpen" width="420px" append-to-body @close="resetPasswordForm">
       <el-form ref="passwordForm" :model="passwordForm" :rules="passwordRules" label-width="90px">
         <el-form-item label="学生ID">
           <el-input v-model="passwordForm.studentId" disabled />
@@ -132,7 +132,7 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitPassword">确 定</el-button>
-        <el-button @click="passwordOpen = false">取 消</el-button>
+        <el-button @click="cancelPassword">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -274,8 +274,20 @@ export default {
       })
     },
     handleResetPassword(row) {
+      this.resetPasswordForm()
       this.passwordForm = { studentId: row.studentId, password: undefined }
       this.passwordOpen = true
+    },
+    cancelPassword() {
+      this.passwordOpen = false
+      this.resetPasswordForm()
+    },
+    resetPasswordForm() {
+      this.resetForm('passwordForm')
+      this.passwordForm = {
+        studentId: undefined,
+        password: undefined
+      }
     },
     submitPassword() {
       this.$refs['passwordForm'].validate(valid => {
@@ -283,6 +295,7 @@ export default {
           resetStudentPassword(this.passwordForm.studentId, this.passwordForm.password).then(() => {
             this.$modal.msgSuccess('重置成功')
             this.passwordOpen = false
+            this.resetPasswordForm()
           })
         }
       })

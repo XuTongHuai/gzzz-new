@@ -68,7 +68,7 @@ public class AdmStudentController extends BaseController
     }
 
     @PreAuthorize("@ss.hasPermi('admission:student:edit')")
-    @Log(title = "Admission student password reset", businessType = BusinessType.UPDATE)
+    @Log(title = "Admission student password reset", businessType = BusinessType.UPDATE, isSaveRequestData = false)
     @PutMapping("/{studentId}/password")
     public AjaxResult resetPassword(@PathVariable Long studentId, @RequestBody Map<String, String> passwordForm)
     {
