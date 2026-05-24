@@ -1,6 +1,7 @@
 package com.ruoyi.admission.domain.vo;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * Public H5 school view object.
@@ -30,6 +31,8 @@ public class H5SchoolVo
     private Integer matchScore;
 
     private String matchText;
+
+    private List<H5MajorVo> majors;
 
     public Long getSchoolId()
     {
@@ -149,5 +152,15 @@ public class H5SchoolVo
     public void setMatchText(String matchText)
     {
         this.matchText = matchText;
+    }
+
+    public List<H5MajorVo> getMajors()
+    {
+        return majors;
+    }
+
+    public void setMajors(List<H5MajorVo> majors)
+    {
+        this.majors = majors;
     }
 }

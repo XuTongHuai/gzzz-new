@@ -7,6 +7,8 @@ public class ReferrerLoginBo
 {
     private String phone;
 
+    private String promoCode;
+
     public String getPhone()
     {
         return phone;
@@ -15,5 +17,15 @@ public class ReferrerLoginBo
     public void setPhone(String phone)
     {
         this.phone = phone;
+    }
+
+    public String getPromoCode()
+    {
+        return promoCode;
+    }
+
+    public void setPromoCode(String promoCode)
+    {
+        this.promoCode = promoCode;
     }
 }

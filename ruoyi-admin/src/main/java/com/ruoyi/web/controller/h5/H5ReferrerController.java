@@ -64,12 +64,16 @@ public class H5ReferrerController extends BaseController
     @PostMapping("/login")
     public AjaxResult login(@RequestBody ReferrerLoginBo bo)
     {
-        if (bo == null)
+        if (bo == null || StringUtils.isBlank(bo.getPhone()) || StringUtils.isBlank(bo.getPromoCode()))
         {
-            throw new ServiceException("Phone is required");
+            throw new ServiceException("Referrer login information is required");
         }
         AdmReferrer referrer = admReferrerService.selectAdmReferrerByPhone(bo.getPhone());
         assertEnabledReferrer(referrer);
+        if (!StringUtils.equals(referrer.getPromoCode(), bo.getPromoCode()))
+        {
+            throw new ServiceException("Referrer is unavailable");
+        }
         return success(buildStats(referrer));
     }
 

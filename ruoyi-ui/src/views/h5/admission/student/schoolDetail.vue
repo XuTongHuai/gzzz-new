@@ -29,6 +29,19 @@
         <p class="h5-school-intro">{{ school.intro || '学校介绍正在完善中，可先提交报名由老师进一步介绍。' }}</p>
       </div>
 
+      <div class="h5-card">
+        <h2 class="h5-section-title">招生专业</h2>
+        <div v-if="!school.majors || school.majors.length === 0" class="h5-empty">专业信息正在完善中</div>
+        <div v-for="major in school.majors" :key="major.majorId" class="h5-major-item">
+          <div class="h5-major-head">
+            <strong>{{ major.majorName }}</strong>
+            <span v-if="major.hotFlag === '1'" class="h5-tag is-cta">热门</span>
+          </div>
+          <div class="h5-major-direction">{{ major.majorDirection || '方向待完善' }}</div>
+          <p>{{ major.intro || '专业介绍正在完善中。' }}</p>
+        </div>
+      </div>
+
       <div class="h5-sticky-bar">
         <el-button class="h5-primary" :loading="applyLoading" @click="handleApply">提交报名</el-button>
       </div>
@@ -99,3 +112,41 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.h5-major-item {
+  padding: 12px 0;
+  border-top: 1px solid rgba(8, 145, 178, 0.14);
+}
+
+.h5-major-item:first-of-type {
+  border-top: 0;
+}
+
+.h5-major-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.h5-major-head strong {
+  color: #102033;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.h5-major-direction {
+  margin-top: 6px;
+  color: #0891b2;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.h5-major-item p {
+  margin: 8px 0 0;
+  color: #496273;
+  font-size: 14px;
+  line-height: 1.6;
+}
+</style>

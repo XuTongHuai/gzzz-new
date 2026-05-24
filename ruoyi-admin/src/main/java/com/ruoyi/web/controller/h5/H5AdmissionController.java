@@ -18,6 +18,7 @@ import com.ruoyi.admission.domain.AdmStudent;
 import com.ruoyi.admission.domain.bo.ApplySchoolBo;
 import com.ruoyi.admission.domain.bo.SchoolRecommendBo;
 import com.ruoyi.admission.domain.bo.StudentRegisterBo;
+import com.ruoyi.admission.domain.vo.H5MajorVo;
 import com.ruoyi.admission.domain.vo.H5SchoolVo;
 import com.ruoyi.admission.domain.vo.H5StudentVo;
 import com.ruoyi.admission.service.IAdmLeadService;
@@ -73,7 +74,11 @@ public class H5AdmissionController extends BaseController
         {
             throw new ServiceException("School is unavailable");
         }
-        return success(toSchoolVo(school));
+        H5SchoolVo vo = toSchoolVo(school);
+        vo.setMajors(selectEnabledMajors(school.getSchoolId()).stream()
+                .map(this::toMajorVo)
+                .collect(Collectors.toList()));
+        return success(vo);
     }
 
     @PostMapping("/schools/recommend")
@@ -186,6 +191,25 @@ public class H5AdmissionController extends BaseController
         vo.setTuitionMin(school.getTuitionMin());
         vo.setTuitionMax(school.getTuitionMax());
         vo.setIntro(school.getIntro());
+        return vo;
+    }
+
+    private List<AdmMajor> selectEnabledMajors(Long schoolId)
+    {
+        AdmMajor query = new AdmMajor();
+        query.setSchoolId(schoolId);
+        query.setStatus(NORMAL_STATUS);
+        return admMajorService.selectAdmMajorList(query);
+    }
+
+    private H5MajorVo toMajorVo(AdmMajor major)
+    {
+        H5MajorVo vo = new H5MajorVo();
+        vo.setMajorId(major.getMajorId());
+        vo.setMajorName(major.getMajorName());
+        vo.setMajorDirection(major.getMajorDirection());
+        vo.setIntro(major.getIntro());
+        vo.setHotFlag(major.getHotFlag());
         return vo;
     }
 
