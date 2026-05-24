@@ -1,12 +1,39 @@
 <template>
   <div class="student-shell">
     <div class="student-page">
-      <StudentAppHeader title="找回密码" subtitle="重置密码流程将在后续任务完善" back />
+      <StudentAppHeader title="找回密码" subtitle="验证手机号后重置登录密码" back />
+
       <section class="student-card">
-        <EmptyState
-          title="找回密码页建设中"
-          description="当前仅用于忘记密码路由占位。"
-        />
+        <el-form ref="form" class="student-auth-form" :model="form" :rules="rules" label-position="top">
+          <el-form-item label="手机号" prop="phone">
+            <el-input
+              v-model.trim="form.phone"
+              placeholder="请输入手机号"
+              type="tel"
+              inputmode="numeric"
+              maxlength="20"
+            />
+          </el-form-item>
+
+          <el-form-item label="验证码" prop="code">
+            <div class="student-code-row">
+              <el-input v-model.trim="form.code" placeholder="请输入验证码" inputmode="numeric" maxlength="12" />
+              <el-button :loading="codeLoading" @click="sendCode">获取验证码</el-button>
+            </div>
+          </el-form-item>
+
+          <el-form-item label="新密码" prop="password">
+            <el-input v-model="form.password" placeholder="请设置新密码" show-password />
+          </el-form-item>
+
+          <el-form-item label="确认密码" prop="confirmPassword">
+            <el-input v-model="form.confirmPassword" placeholder="请再次输入新密码" show-password />
+          </el-form-item>
+
+          <el-button class="student-primary-button" :loading="loading" @click="submitForm">
+            重置密码
+          </el-button>
+        </el-form>
       </section>
     </div>
   </div>
@@ -14,10 +41,114 @@
 
 <script>
 import StudentAppHeader from '@/components/StudentAppHeader'
-import EmptyState from '@/components/EmptyState'
+import { resetPassword, sendResetCode } from '@/api/studentAuth'
 
 export default {
   name: 'StudentForgotPassword',
-  components: { StudentAppHeader, EmptyState }
+  components: { StudentAppHeader },
+  data() {
+    return {
+      loading: false,
+      codeLoading: false,
+      form: {
+        phone: '',
+        code: '',
+        password: '',
+        confirmPassword: ''
+      },
+      rules: {
+        phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
+        code: [{ required: true, message: '请输入验证码', trigger: 'blur' }],
+        password: [{ required: true, message: '请设置新密码', trigger: 'blur' }],
+        confirmPassword: [{ required: true, message: '请再次输入新密码', trigger: 'blur' }]
+      }
+    }
+  },
+  created() {
+    this.form.phone = this.$route.query.phone || ''
+  },
+  methods: {
+    sendCode() {
+      if (!this.form.phone) {
+        this.$message.warning('请先输入手机号')
+        return
+      }
+
+      this.codeLoading = true
+      sendResetCode({ phone: this.form.phone }).then(() => {
+        this.$message.success('验证码已发送，开发环境验证码为 123456')
+      }).finally(() => {
+        this.codeLoading = false
+      })
+    },
+    submitForm() {
+      this.$refs.form.validate(valid => {
+        if (!valid) {
+          return
+        }
+        if (this.form.password !== this.form.confirmPassword) {
+          this.$message.warning('两次输入的密码不一致')
+          return
+        }
+
+        this.loading = true
+        resetPassword({
+          phone: this.form.phone,
+          code: this.form.code,
+          password: this.form.password
+        }).then(() => {
+          this.$message.success('密码已重置，请重新登录')
+          this.$router.replace({
+            path: '/student/login',
+            query: {
+              phone: this.form.phone,
+              code: this.$route.query.code
+            }
+          })
+        }).finally(() => {
+          this.loading = false
+        })
+      })
+    }
+  }
 }
 </script>
+
+<style lang="scss" scoped>
+.student-auth-form {
+  ::v-deep .el-form-item {
+    margin-bottom: 16px;
+  }
+
+  ::v-deep .el-form-item__label {
+    padding-bottom: 6px;
+    color: var(--student-text);
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 700;
+  }
+
+  ::v-deep .el-input__inner {
+    height: 44px;
+    border-color: var(--student-border);
+    border-radius: var(--student-radius);
+    font-size: 15px;
+  }
+}
+
+.student-code-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px;
+  gap: 8px;
+
+  .el-button {
+    min-height: 44px;
+    padding: 0 8px;
+    border-color: var(--student-primary);
+    border-radius: var(--student-radius);
+    color: var(--student-primary);
+    font-size: 14px;
+    font-weight: 700;
+  }
+}
+</style>
