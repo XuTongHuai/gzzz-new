@@ -46,7 +46,7 @@ export default {
   },
   created() {
     this.referrerId = sessionStorage.getItem('adm_referrer_id')
-    if (!this.referrerId) {
+    if (!this.referrerId || !sessionStorage.getItem('adm_referrer_promo_code')) {
       this.$router.replace('/h5/referrer/login')
       return
     }
