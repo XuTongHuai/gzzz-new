@@ -13,6 +13,8 @@ public interface IAdmLeadService
 
     public List<AdmLead> selectAdmLeadList(AdmLead admLead);
 
+    public AdmLead selectValidLeadByStudentId(Long studentId);
+
     public int insertAdmLead(AdmLead admLead);
 
     public int updateAdmLead(AdmLead admLead);
@@ -22,6 +24,8 @@ public interface IAdmLeadService
     public int deleteAdmLeadByLeadIds(Long[] leadIds);
 
     public AdmLead applySchool(ApplySchoolBo bo);
+
+    public AdmLead applySchoolByStudentId(Long studentId, Long schoolId, String remark);
 
     public int markPushed(Long leadId, String username);
 

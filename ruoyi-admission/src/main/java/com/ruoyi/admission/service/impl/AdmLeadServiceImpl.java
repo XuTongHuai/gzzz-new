@@ -47,6 +47,12 @@ public class AdmLeadServiceImpl implements IAdmLeadService
     }
 
     @Override
+    public AdmLead selectValidLeadByStudentId(Long studentId)
+    {
+        return admLeadMapper.selectValidAdmLeadByStudentId(studentId);
+    }
+
+    @Override
     public int insertAdmLead(AdmLead admLead)
     {
         return admLeadMapper.insertAdmLead(admLead);
@@ -105,6 +111,17 @@ public class AdmLeadServiceImpl implements IAdmLeadService
         updateStudent.setStudentStatus("1");
         admStudentMapper.updateAdmStudent(updateStudent);
         return lead;
+    }
+
+    @Override
+    @Transactional
+    public AdmLead applySchoolByStudentId(Long studentId, Long schoolId, String remark)
+    {
+        ApplySchoolBo bo = new ApplySchoolBo();
+        bo.setStudentId(studentId);
+        bo.setSchoolId(schoolId);
+        bo.setRemark(remark);
+        return applySchool(bo);
     }
 
     @Override
