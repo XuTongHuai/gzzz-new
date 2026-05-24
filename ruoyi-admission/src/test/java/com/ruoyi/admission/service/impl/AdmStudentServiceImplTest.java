@@ -189,16 +189,40 @@ class AdmStudentServiceImplTest
         AdmStudent student = new AdmStudent();
         student.setStudentId(100L);
         student.setReferrerId(null);
-        when(admStudentMapper.selectAdmStudentByStudentId(100L)).thenReturn(student);
+        AdmStudent boundStudent = new AdmStudent();
+        boundStudent.setStudentId(100L);
+        boundStudent.setReferrerId(200L);
+        when(admStudentMapper.selectAdmStudentByStudentId(100L)).thenReturn(student, boundStudent);
         when(admReferrerMapper.selectAdmReferrerByPromoCode("GZTEST001")).thenReturn(normalReferrer);
-        when(admStudentMapper.updateStudentReferrer(100L, 200L, "h5_student")).thenReturn(1);
+        when(admStudentMapper.bindStudentReferrerIfAbsent(100L, 200L, "h5_student")).thenReturn(1);
 
         StudentBindReferrerBo bo = new StudentBindReferrerBo();
         bo.setPromoCode("GZTEST001");
         AdmStudent result = service.bindReferrer(100L, bo);
 
+        assertSame(boundStudent, result);
         assertEquals(200L, result.getReferrerId());
-        verify(admStudentMapper).updateStudentReferrer(100L, 200L, "h5_student");
+        verify(admStudentMapper).bindStudentReferrerIfAbsent(100L, 200L, "h5_student");
+        verify(admStudentMapper, never()).updateStudentReferrer(any(), any(), any());
+    }
+
+    @Test
+    void bindReferrerRejectsConcurrentAlreadyBoundUpdate()
+    {
+        AdmStudent student = new AdmStudent();
+        student.setStudentId(100L);
+        student.setReferrerId(null);
+        when(admStudentMapper.selectAdmStudentByStudentId(100L)).thenReturn(student);
+        when(admReferrerMapper.selectAdmReferrerByPromoCode("GZTEST001")).thenReturn(normalReferrer);
+        when(admStudentMapper.bindStudentReferrerIfAbsent(100L, 200L, "h5_student")).thenReturn(0);
+
+        StudentBindReferrerBo bo = new StudentBindReferrerBo();
+        bo.setPromoCode("GZTEST001");
+
+        ServiceException ex = assertThrows(ServiceException.class, () -> service.bindReferrer(100L, bo));
+        assertEquals("学生已绑定推荐人", ex.getMessage());
+        verify(admStudentMapper).bindStudentReferrerIfAbsent(100L, 200L, "h5_student");
+        verify(admStudentMapper, never()).updateStudentReferrer(any(), any(), any());
     }
 
     @Test
@@ -215,6 +239,7 @@ class AdmStudentServiceImplTest
         ServiceException ex = assertThrows(ServiceException.class, () -> service.bindReferrer(100L, bo));
         assertEquals("学生已绑定推荐人", ex.getMessage());
         verify(admReferrerMapper, never()).selectAdmReferrerByPromoCode(any());
+        verify(admStudentMapper, never()).bindStudentReferrerIfAbsent(any(), any(), any());
         verify(admStudentMapper, never()).updateStudentReferrer(any(), any(), any());
     }
 
@@ -224,7 +249,7 @@ class AdmStudentServiceImplTest
         AdmStudent student = new AdmStudent();
         student.setStudentId(100L);
         when(admStudentMapper.selectAdmStudentByPhone("13870000001")).thenReturn(student);
-        when(admStudentMapper.updateStudentPassword(eq(100L), any())).thenReturn(1);
+        when(admStudentMapper.updateStudentPassword(eq(100L), any(), eq("h5_student_reset"))).thenReturn(1);
 
         StudentResetPasswordBo bo = new StudentResetPasswordBo();
         bo.setPhone("13870000001");
@@ -234,9 +259,23 @@ class AdmStudentServiceImplTest
         int rows = service.resetStudentPassword(bo);
 
         ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
-        verify(admStudentMapper).updateStudentPassword(eq(100L), captor.capture());
+        verify(admStudentMapper).updateStudentPassword(eq(100L), captor.capture(), eq("h5_student_reset"));
         assertEquals(1, rows);
         assertTrue(SecurityUtils.matchesPassword("new-password", captor.getValue()));
+    }
+
+    @Test
+    void resetStudentPasswordRejectsWrongCode()
+    {
+        StudentResetPasswordBo bo = new StudentResetPasswordBo();
+        bo.setPhone("13870000001");
+        bo.setCode("000000");
+        bo.setPassword("new-password");
+
+        ServiceException ex = assertThrows(ServiceException.class, () -> service.resetStudentPassword(bo));
+        assertEquals("验证码不正确", ex.getMessage());
+        verify(admStudentMapper, never()).selectAdmStudentByPhone(any());
+        verify(admStudentMapper, never()).updateStudentPassword(any(), any(), any());
     }
 
     @Test
@@ -249,7 +288,23 @@ class AdmStudentServiceImplTest
         ServiceException ex = assertThrows(ServiceException.class,
                 () -> service.resetStudentPasswordByAdmin(100L, " ", "admin"));
         assertEquals("新密码不能为空", ex.getMessage());
-        verify(admStudentMapper, never()).updateStudentPassword(any(), any());
+        verify(admStudentMapper, never()).updateStudentPassword(any(), any(), any());
+    }
+
+    @Test
+    void resetStudentPasswordByAdminWritesUpdateBy()
+    {
+        AdmStudent student = new AdmStudent();
+        student.setStudentId(100L);
+        when(admStudentMapper.selectAdmStudentByStudentId(100L)).thenReturn(student);
+        when(admStudentMapper.updateStudentPassword(eq(100L), any(), eq("admin"))).thenReturn(1);
+
+        int rows = service.resetStudentPasswordByAdmin(100L, "new-password", "admin");
+
+        ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
+        verify(admStudentMapper).updateStudentPassword(eq(100L), captor.capture(), eq("admin"));
+        assertEquals(1, rows);
+        assertTrue(SecurityUtils.matchesPassword("new-password", captor.getValue()));
     }
 
     @Test

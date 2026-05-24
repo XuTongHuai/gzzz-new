@@ -169,9 +169,12 @@ public class AdmStudentServiceImpl implements IAdmStudentService
         {
             throw new ServiceException("推广链接不可用");
         }
-        admStudentMapper.updateStudentReferrer(studentId, referrer.getReferrerId(), "h5_student");
-        student.setReferrerId(referrer.getReferrerId());
-        return student;
+        int rows = admStudentMapper.bindStudentReferrerIfAbsent(studentId, referrer.getReferrerId(), "h5_student");
+        if (rows == 0)
+        {
+            throw new ServiceException("学生已绑定推荐人");
+        }
+        return admStudentMapper.selectAdmStudentByStudentId(studentId);
     }
 
     @Override
@@ -181,12 +184,16 @@ public class AdmStudentServiceImpl implements IAdmStudentService
         {
             throw new ServiceException("手机号和新密码不能为空");
         }
+        if (StringUtils.isBlank(bo.getCode()) || !"123456".equals(bo.getCode()))
+        {
+            throw new ServiceException("验证码不正确");
+        }
         AdmStudent student = admStudentMapper.selectAdmStudentByPhone(bo.getPhone());
         if (student == null)
         {
             throw new ServiceException("学生不存在");
         }
-        return admStudentMapper.updateStudentPassword(student.getStudentId(), SecurityUtils.encryptPassword(bo.getPassword()));
+        return admStudentMapper.updateStudentPassword(student.getStudentId(), SecurityUtils.encryptPassword(bo.getPassword()), "h5_student_reset");
     }
 
     @Override
@@ -197,7 +204,7 @@ public class AdmStudentServiceImpl implements IAdmStudentService
         {
             throw new ServiceException("新密码不能为空");
         }
-        return admStudentMapper.updateStudentPassword(student.getStudentId(), SecurityUtils.encryptPassword(password));
+        return admStudentMapper.updateStudentPassword(student.getStudentId(), SecurityUtils.encryptPassword(password), username);
     }
 
     @Override

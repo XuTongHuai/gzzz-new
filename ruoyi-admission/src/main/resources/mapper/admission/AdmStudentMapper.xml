@@ -145,10 +145,20 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where student_id = #{studentId}
     </update>
 
+    <update id="bindStudentReferrerIfAbsent">
+        update adm_student
+        set referrer_id = #{referrerId},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where student_id = #{studentId}
+          and referrer_id is null
+    </update>
+
     <update id="updateStudentPassword">
         update adm_student
         set password_hash = #{passwordHash},
             pwd_update_time = sysdate(),
+            update_by = #{updateBy},
             update_time = sysdate()
         where student_id = #{studentId}
     </update>

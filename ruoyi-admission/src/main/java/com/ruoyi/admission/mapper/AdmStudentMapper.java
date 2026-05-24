@@ -21,7 +21,9 @@ public interface AdmStudentMapper
 
     public int updateStudentReferrer(@Param("studentId") Long studentId, @Param("referrerId") Long referrerId, @Param("updateBy") String updateBy);
 
-    public int updateStudentPassword(@Param("studentId") Long studentId, @Param("passwordHash") String passwordHash);
+    public int bindStudentReferrerIfAbsent(@Param("studentId") Long studentId, @Param("referrerId") Long referrerId, @Param("updateBy") String updateBy);
+
+    public int updateStudentPassword(@Param("studentId") Long studentId, @Param("passwordHash") String passwordHash, @Param("updateBy") String updateBy);
 
     public int updateStudentLoginInfo(@Param("studentId") Long studentId);
 
