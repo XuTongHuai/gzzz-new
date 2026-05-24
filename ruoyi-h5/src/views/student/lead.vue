@@ -9,7 +9,7 @@
             <span>报名学校</span>
             <h2>{{ schoolName }}</h2>
           </div>
-          <em>{{ statusText(lead.status) }}</em>
+          <em>{{ statusText(lead.leadStatus || lead.status) }}</em>
         </div>
         <dl class="student-lead-fields">
           <div>
