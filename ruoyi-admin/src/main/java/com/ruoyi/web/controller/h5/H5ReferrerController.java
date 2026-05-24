@@ -1,7 +1,9 @@
 package com.ruoyi.web.controller.h5;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ruoyi.admission.domain.AdmCommission;
 import com.ruoyi.admission.domain.AdmLead;
 import com.ruoyi.admission.domain.AdmReferrer;
+import com.ruoyi.admission.domain.AdmSchool;
 import com.ruoyi.admission.domain.AdmStudent;
 import com.ruoyi.admission.domain.bo.ReferrerLoginBo;
 import com.ruoyi.admission.domain.vo.H5ReferrerStatsVo;
@@ -21,6 +24,7 @@ import com.ruoyi.admission.domain.vo.H5StudentVo;
 import com.ruoyi.admission.service.IAdmCommissionService;
 import com.ruoyi.admission.service.IAdmLeadService;
 import com.ruoyi.admission.service.IAdmReferrerService;
+import com.ruoyi.admission.service.IAdmSchoolService;
 import com.ruoyi.admission.service.IAdmStudentService;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.controller.BaseController;
@@ -47,6 +51,9 @@ public class H5ReferrerController extends BaseController
 
     @Autowired
     private IAdmLeadService admLeadService;
+
+    @Autowired
+    private IAdmSchoolService admSchoolService;
 
     @Autowired
     private IAdmCommissionService admCommissionService;
@@ -79,8 +86,9 @@ public class H5ReferrerController extends BaseController
 
         AdmStudent query = new AdmStudent();
         query.setReferrerId(referrerId);
+        Map<Long, AdmLead> latestLeadMap = buildLatestLeadMap(referrerId);
         List<H5StudentVo> studentVos = admStudentService.selectAdmStudentList(query).stream()
-                .map(this::toStudentVo)
+                .map(student -> toStudentVo(student, latestLeadMap.get(student.getStudentId())))
                 .collect(Collectors.toList());
         return success(studentVos);
     }
@@ -142,7 +150,20 @@ public class H5ReferrerController extends BaseController
         return commission.getCommissionAmount() == null ? BigDecimal.ZERO : commission.getCommissionAmount();
     }
 
-    private H5StudentVo toStudentVo(AdmStudent student)
+    private Map<Long, AdmLead> buildLatestLeadMap(Long referrerId)
+    {
+        Map<Long, AdmLead> latestLeadMap = new HashMap<>();
+        for (AdmLead lead : selectLeads(referrerId))
+        {
+            if (lead.getStudentId() != null && !latestLeadMap.containsKey(lead.getStudentId()))
+            {
+                latestLeadMap.put(lead.getStudentId(), lead);
+            }
+        }
+        return latestLeadMap;
+    }
+
+    private H5StudentVo toStudentVo(AdmStudent student, AdmLead lead)
     {
         H5StudentVo vo = new H5StudentVo();
         vo.setStudentId(student.getStudentId());
@@ -152,6 +173,16 @@ public class H5ReferrerController extends BaseController
         vo.setDistrict(student.getDistrict());
         vo.setGraduateSchool(student.getGraduateSchool());
         vo.setStudentStatus(student.getStudentStatus());
+        if (lead != null)
+        {
+            vo.setLeadStatus(lead.getLeadStatus());
+            vo.setApplyTime(lead.getApplyTime());
+            AdmSchool school = admSchoolService.selectAdmSchoolBySchoolId(lead.getSchoolId());
+            if (school != null)
+            {
+                vo.setSchoolName(school.getSchoolName());
+            }
+        }
         return vo;
     }
 
