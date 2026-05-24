@@ -7,20 +7,20 @@
         <el-form class="student-auth-form" label-position="top">
           <el-form-item label="推广码/推荐码">
             <div class="student-code-row">
-              <el-input v-model.trim="promoCode" placeholder="请输入推广码" />
+              <el-input v-model.trim="promoCode" placeholder="请输入推广码" maxlength="32" @input="handlePromoCodeChange" />
               <el-button :loading="queryLoading" @click="queryReferrer">查询</el-button>
             </div>
           </el-form-item>
         </el-form>
 
-        <div v-if="referrer" class="student-referrer-panel">
+        <div v-if="referrer && queriedCode === promoCode" class="student-referrer-panel">
           <div>
             <span>推荐人</span>
             <strong>{{ referrer.referrerName || referrer.name || '已查询到推荐人' }}</strong>
           </div>
           <div>
             <span>推广码</span>
-            <strong>{{ promoCode }}</strong>
+            <strong>{{ queriedCode }}</strong>
           </div>
         </div>
 
@@ -47,6 +47,7 @@ export default {
   data() {
     return {
       promoCode: '',
+      queriedCode: '',
       referrer: null,
       queryLoading: false,
       binding: false
@@ -59,15 +60,50 @@ export default {
     }
   },
   methods: {
+    normalizeRedirect(redirect) {
+      const fallback = '/student/home'
+      const authPages = ['/student/login', '/student/register', '/student/forgot-password', '/student/bind-referrer']
+      if (typeof redirect !== 'string') {
+        return fallback
+      }
+      const value = redirect.trim()
+      const path = value.split('?')[0]
+      if (!value || value.charAt(0) !== '/' || value.indexOf('//') === 0 || authPages.indexOf(path) !== -1) {
+        return fallback
+      }
+      return value
+    },
+    isValidPromoCode(code) {
+      return /^[A-Za-z0-9_-]{3,32}$/.test(code)
+    },
+    handlePromoCodeChange() {
+      if (this.promoCode !== this.queriedCode) {
+        this.referrer = null
+      }
+    },
     queryReferrer() {
-      if (!this.promoCode) {
+      const code = this.promoCode
+      this.referrer = null
+      this.queriedCode = code
+
+      if (!code) {
         this.$message.warning('请输入推广码')
+        return
+      }
+      if (!this.isValidPromoCode(code)) {
+        this.$message.warning('推广码为 3-32 位字母、数字、下划线或中划线')
         return
       }
 
       this.queryLoading = true
-      getPromoReferrer(this.promoCode).then(response => {
+      getPromoReferrer(code).then(response => {
+        if (this.queriedCode !== code || this.promoCode !== code) {
+          return
+        }
         this.referrer = response.data || null
+      }).catch(error => {
+        this.referrer = null
+        throw error
       }).finally(() => {
         this.queryLoading = false
       })
@@ -77,17 +113,30 @@ export default {
         this.$message.warning('请输入推广码')
         return
       }
+      if (!this.isValidPromoCode(this.promoCode)) {
+        this.$message.warning('推广码为 3-32 位字母、数字、下划线或中划线')
+        return
+      }
+      if (!this.referrer || this.queriedCode !== this.promoCode) {
+        this.$message.warning('请先查询并确认推荐人')
+        return
+      }
 
       this.binding = true
       bindStudentReferrer({ promoCode: this.promoCode }).then(response => {
-        setStudentInfo(response.data || null)
+        const student = response.data
+        if (!student || !student.studentId) {
+          this.$message.error('推荐人绑定状态返回异常，请稍后重试')
+          return
+        }
+        setStudentInfo(student)
         this.$message.success('推荐人绑定成功')
         this.goNext()
       }).catch(error => {
         const message = (error && error.message) || ''
         if (message.indexOf('已绑定') !== -1 || message.indexOf('已经绑定') !== -1 || message.indexOf('不能修改') !== -1) {
           this.$message.warning(message || '推荐人已绑定，学生端不可自行修改')
-          this.$router.replace('/student/home')
+          this.$router.replace(this.normalizeRedirect(this.$route.query.redirect))
           return
         }
         throw error
@@ -96,7 +145,7 @@ export default {
       })
     },
     goNext() {
-      this.$router.replace(this.$route.query.redirect || '/student/home')
+      this.$router.replace(this.normalizeRedirect(this.$route.query.redirect))
     }
   }
 }

@@ -11,7 +11,7 @@
               placeholder="请输入手机号"
               type="tel"
               inputmode="numeric"
-              maxlength="20"
+              maxlength="11"
             />
           </el-form-item>
 
@@ -42,6 +42,29 @@ export default {
   name: 'StudentLogin',
   components: { StudentAppHeader },
   data() {
+    const validatePhone = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请输入手机号'))
+        return
+      }
+      if (!/^1[3-9]\d{9}$/.test(value)) {
+        callback(new Error('请输入正确的手机号'))
+        return
+      }
+      callback()
+    }
+    const validatePassword = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请输入密码'))
+        return
+      }
+      if (value.length < 6 || value.length > 20) {
+        callback(new Error('密码长度为 6-20 位'))
+        return
+      }
+      callback()
+    }
+
     return {
       loading: false,
       form: {
@@ -49,8 +72,8 @@ export default {
         password: ''
       },
       rules: {
-        phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
-        password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
+        phone: [{ validator: validatePhone, trigger: 'blur' }],
+        password: [{ validator: validatePassword, trigger: 'blur' }]
       }
     }
   },
@@ -67,27 +90,43 @@ export default {
         this.loading = true
         loginStudent(this.form).then(response => {
           const result = response.data || {}
-          const student = result.student || {}
+          if (!result.token || !result.student) {
+            this.$message.error('登录状态返回异常，请稍后重试')
+            return
+          }
 
           setStudentToken(result.token)
-          setStudentInfo(result.student || null)
+          setStudentInfo(result.student)
 
-          if (this.$route.query.code && !student.referrerId) {
+          if (this.$route.query.code && !result.student.referrerId) {
             this.$router.replace({
               path: '/student/bind-referrer',
               query: {
                 code: this.$route.query.code,
-                redirect: this.$route.query.redirect
+                redirect: this.normalizeRedirect(this.$route.query.redirect)
               }
             })
             return
           }
 
-          this.$router.replace(this.$route.query.redirect || '/student/home')
+          this.$router.replace(this.normalizeRedirect(this.$route.query.redirect))
         }).finally(() => {
           this.loading = false
         })
       })
+    },
+    normalizeRedirect(redirect) {
+      const fallback = '/student/home'
+      const authPages = ['/student/login', '/student/register', '/student/forgot-password', '/student/bind-referrer']
+      if (typeof redirect !== 'string') {
+        return fallback
+      }
+      const value = redirect.trim()
+      const path = value.split('?')[0]
+      if (!value || value.charAt(0) !== '/' || value.indexOf('//') === 0 || authPages.indexOf(path) !== -1) {
+        return fallback
+      }
+      return value
     },
     goRegister() {
       this.$router.push({
@@ -103,7 +142,8 @@ export default {
         path: '/student/forgot-password',
         query: {
           phone: this.form.phone,
-          code: this.$route.query.code
+          code: this.$route.query.code,
+          redirect: this.$route.query.redirect
         }
       })
     }

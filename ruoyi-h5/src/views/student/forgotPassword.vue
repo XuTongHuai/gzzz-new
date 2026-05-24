@@ -11,13 +11,13 @@
               placeholder="请输入手机号"
               type="tel"
               inputmode="numeric"
-              maxlength="20"
+              maxlength="11"
             />
           </el-form-item>
 
           <el-form-item label="验证码" prop="code">
             <div class="student-code-row">
-              <el-input v-model.trim="form.code" placeholder="请输入验证码" inputmode="numeric" maxlength="12" />
+              <el-input v-model.trim="form.code" placeholder="请输入验证码" inputmode="numeric" maxlength="6" />
               <el-button :loading="codeLoading" @click="sendCode">获取验证码</el-button>
             </div>
           </el-form-item>
@@ -47,6 +47,40 @@ export default {
   name: 'StudentForgotPassword',
   components: { StudentAppHeader },
   data() {
+    const validatePhone = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请输入手机号'))
+        return
+      }
+      if (!/^1[3-9]\d{9}$/.test(value)) {
+        callback(new Error('请输入正确的手机号'))
+        return
+      }
+      callback()
+    }
+    const validateCode = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请输入验证码'))
+        return
+      }
+      if (!/^\d{6}$/.test(value)) {
+        callback(new Error('验证码为 6 位数字'))
+        return
+      }
+      callback()
+    }
+    const validatePassword = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error(rule.field === 'confirmPassword' ? '请再次输入新密码' : '请设置新密码'))
+        return
+      }
+      if (value.length < 6 || value.length > 20) {
+        callback(new Error('密码长度为 6-20 位'))
+        return
+      }
+      callback()
+    }
+
     return {
       loading: false,
       codeLoading: false,
@@ -57,10 +91,10 @@ export default {
         confirmPassword: ''
       },
       rules: {
-        phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
-        code: [{ required: true, message: '请输入验证码', trigger: 'blur' }],
-        password: [{ required: true, message: '请设置新密码', trigger: 'blur' }],
-        confirmPassword: [{ required: true, message: '请再次输入新密码', trigger: 'blur' }]
+        phone: [{ validator: validatePhone, trigger: 'blur' }],
+        code: [{ validator: validateCode, trigger: 'blur' }],
+        password: [{ validator: validatePassword, trigger: 'blur' }],
+        confirmPassword: [{ validator: validatePassword, trigger: 'blur' }]
       }
     }
   },
@@ -69,14 +103,18 @@ export default {
   },
   methods: {
     sendCode() {
-      if (!this.form.phone) {
-        this.$message.warning('请先输入手机号')
+      if (!/^1[3-9]\d{9}$/.test(this.form.phone)) {
+        this.$message.warning('请输入正确的手机号')
         return
       }
 
       this.codeLoading = true
       sendResetCode({ phone: this.form.phone }).then(() => {
-        this.$message.success('验证码已发送，开发环境验证码为 123456')
+        let message = '验证码已发送'
+        if (process.env.NODE_ENV === 'development') {
+          message += '，开发环境验证码为 123456'
+        }
+        this.$message.success(message)
       }).finally(() => {
         this.codeLoading = false
       })
@@ -102,7 +140,8 @@ export default {
             path: '/student/login',
             query: {
               phone: this.form.phone,
-              code: this.$route.query.code
+              code: this.$route.query.code,
+              redirect: this.$route.query.redirect
             }
           })
         }).finally(() => {

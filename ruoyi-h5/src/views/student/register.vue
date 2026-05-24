@@ -15,7 +15,7 @@
               placeholder="请输入手机号"
               type="tel"
               inputmode="numeric"
-              maxlength="20"
+              maxlength="11"
             />
           </el-form-item>
 
@@ -28,7 +28,7 @@
           </el-form-item>
 
           <el-form-item label="中考分数" prop="examScore">
-            <el-input v-model.number="form.examScore" placeholder="请输入中考分数" type="number" />
+            <el-input v-model.number="form.examScore" placeholder="请输入中考分数" type="number" min="0" max="900" />
           </el-form-item>
 
           <el-form-item label="所在区县" prop="district">
@@ -45,7 +45,7 @@
               placeholder="可选，请输入家长电话"
               type="tel"
               inputmode="numeric"
-              maxlength="20"
+              maxlength="11"
             />
           </el-form-item>
 
@@ -76,6 +76,54 @@ export default {
   name: 'StudentRegister',
   components: { StudentAppHeader },
   data() {
+    const validatePhone = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请输入手机号'))
+        return
+      }
+      if (!/^1[3-9]\d{9}$/.test(value)) {
+        callback(new Error('请输入正确的手机号'))
+        return
+      }
+      callback()
+    }
+    const validateOptionalPhone = (rule, value, callback) => {
+      if (value && !/^1[3-9]\d{9}$/.test(value)) {
+        callback(new Error('请输入正确的手机号'))
+        return
+      }
+      callback()
+    }
+    const validatePassword = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error(rule.field === 'confirmPassword' ? '请再次输入密码' : '请设置登录密码'))
+        return
+      }
+      if (value.length < 6 || value.length > 20) {
+        callback(new Error('密码长度为 6-20 位'))
+        return
+      }
+      callback()
+    }
+    const validateExamScore = (rule, value, callback) => {
+      if (value === undefined || value === null || value === '') {
+        callback(new Error('请输入中考分数'))
+        return
+      }
+      if (Number(value) < 0 || Number(value) > 900) {
+        callback(new Error('中考分数范围为 0-900'))
+        return
+      }
+      callback()
+    }
+    const validatePromoCode = (rule, value, callback) => {
+      if (value && !/^[A-Za-z0-9_-]{3,32}$/.test(value)) {
+        callback(new Error('推广码为 3-32 位字母、数字、下划线或中划线'))
+        return
+      }
+      callback()
+    }
+
     return {
       loading: false,
       form: {
@@ -91,11 +139,13 @@ export default {
       },
       rules: {
         studentName: [{ required: true, message: '请输入姓名', trigger: 'blur' }],
-        phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
-        password: [{ required: true, message: '请设置登录密码', trigger: 'blur' }],
-        confirmPassword: [{ required: true, message: '请再次输入密码', trigger: 'blur' }],
-        examScore: [{ required: true, message: '请输入中考分数', trigger: 'blur' }],
-        district: [{ required: true, message: '请输入所在区县', trigger: 'blur' }]
+        phone: [{ validator: validatePhone, trigger: 'blur' }],
+        password: [{ validator: validatePassword, trigger: 'blur' }],
+        confirmPassword: [{ validator: validatePassword, trigger: 'blur' }],
+        examScore: [{ validator: validateExamScore, trigger: 'blur' }],
+        district: [{ required: true, message: '请输入所在区县', trigger: 'blur' }],
+        parentPhone: [{ validator: validateOptionalPhone, trigger: 'blur' }],
+        promoCode: [{ validator: validatePromoCode, trigger: 'blur' }]
       }
     }
   },
@@ -127,13 +177,30 @@ export default {
         this.loading = true
         registerStudent(data).then(response => {
           const result = response.data || {}
+          if (!result.token || !result.student) {
+            this.$message.error('注册状态返回异常，请稍后重试')
+            return
+          }
           setStudentToken(result.token)
-          setStudentInfo(result.student || null)
-          this.$router.replace(this.$route.query.redirect || '/student/home')
+          setStudentInfo(result.student)
+          this.$router.replace(this.normalizeRedirect(this.$route.query.redirect))
         }).finally(() => {
           this.loading = false
         })
       })
+    },
+    normalizeRedirect(redirect) {
+      const fallback = '/student/home'
+      const authPages = ['/student/login', '/student/register', '/student/forgot-password', '/student/bind-referrer']
+      if (typeof redirect !== 'string') {
+        return fallback
+      }
+      const value = redirect.trim()
+      const path = value.split('?')[0]
+      if (!value || value.charAt(0) !== '/' || value.indexOf('//') === 0 || authPages.indexOf(path) !== -1) {
+        return fallback
+      }
+      return value
     },
     goLogin() {
       this.$router.push({
