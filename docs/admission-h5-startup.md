@@ -12,8 +12,10 @@
 
 ```powershell
 cd D:\赣州职专\gzzz\.worktrees\admission-platform-mvp
-mvn -pl ruoyi-admin spring-boot:run
+mvn -pl ruoyi-admin -am -DskipTests compile
 ```
+
+编译通过后，可在 IDE 中启动 `ruoyi-admin`，或在本地 Maven 仓库已安装各模块依赖的环境下执行 `mvn -pl ruoyi-admin spring-boot:run`。
 
 后台管理端：
 
