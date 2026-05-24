@@ -55,7 +55,8 @@ export default {
   methods: {
     loadStudents() {
       this.loading = true
-      listReferrerStudents(this.referrerId).then(response => {
+      const promoCode = sessionStorage.getItem('adm_referrer_promo_code')
+      listReferrerStudents(this.referrerId, promoCode).then(response => {
         this.students = response.data || []
       }).finally(() => {
         this.loading = false

@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -71,24 +72,23 @@ public class H5ReferrerController extends BaseController
     }
 
     @GetMapping("/{referrerId}/stats")
-    public AjaxResult stats(@PathVariable Long referrerId)
+    public AjaxResult stats(@PathVariable Long referrerId, @RequestParam String promoCode)
     {
-        AdmReferrer referrer = admReferrerService.selectAdmReferrerByReferrerId(referrerId);
-        assertEnabledReferrer(referrer);
+        AdmReferrer referrer = requireReferrer(referrerId, promoCode);
         return success(buildStats(referrer));
     }
 
     @GetMapping("/{referrerId}/students")
-    public AjaxResult students(@PathVariable Long referrerId)
+    public AjaxResult students(@PathVariable Long referrerId, @RequestParam String promoCode)
     {
-        AdmReferrer referrer = admReferrerService.selectAdmReferrerByReferrerId(referrerId);
-        assertEnabledReferrer(referrer);
+        AdmReferrer referrer = requireReferrer(referrerId, promoCode);
 
         AdmStudent query = new AdmStudent();
-        query.setReferrerId(referrerId);
-        Map<Long, AdmLead> latestLeadMap = buildLatestLeadMap(referrerId);
+        query.setReferrerId(referrer.getReferrerId());
+        Map<Long, AdmLead> latestLeadMap = buildLatestLeadMap(referrer.getReferrerId());
+        Map<Long, AdmSchool> schoolMap = buildSchoolMap(latestLeadMap);
         List<H5StudentVo> studentVos = admStudentService.selectAdmStudentList(query).stream()
-                .map(student -> toStudentVo(student, latestLeadMap.get(student.getStudentId())))
+                .map(student -> toStudentVo(student, latestLeadMap.get(student.getStudentId()), schoolMap))
                 .collect(Collectors.toList());
         return success(studentVos);
     }
@@ -163,7 +163,21 @@ public class H5ReferrerController extends BaseController
         return latestLeadMap;
     }
 
-    private H5StudentVo toStudentVo(AdmStudent student, AdmLead lead)
+    private Map<Long, AdmSchool> buildSchoolMap(Map<Long, AdmLead> latestLeadMap)
+    {
+        Map<Long, AdmSchool> schoolMap = new HashMap<>();
+        for (AdmLead lead : latestLeadMap.values())
+        {
+            Long schoolId = lead.getSchoolId();
+            if (schoolId != null && !schoolMap.containsKey(schoolId))
+            {
+                schoolMap.put(schoolId, admSchoolService.selectAdmSchoolBySchoolId(schoolId));
+            }
+        }
+        return schoolMap;
+    }
+
+    private H5StudentVo toStudentVo(AdmStudent student, AdmLead lead, Map<Long, AdmSchool> schoolMap)
     {
         H5StudentVo vo = new H5StudentVo();
         vo.setStudentId(student.getStudentId());
@@ -177,7 +191,7 @@ public class H5ReferrerController extends BaseController
         {
             vo.setLeadStatus(lead.getLeadStatus());
             vo.setApplyTime(lead.getApplyTime());
-            AdmSchool school = admSchoolService.selectAdmSchoolBySchoolId(lead.getSchoolId());
+            AdmSchool school = schoolMap.get(lead.getSchoolId());
             if (school != null)
             {
                 vo.setSchoolName(school.getSchoolName());
@@ -193,6 +207,17 @@ public class H5ReferrerController extends BaseController
             return phone;
         }
         return phone.substring(0, 3) + "****" + phone.substring(phone.length() - 4);
+    }
+
+    private AdmReferrer requireReferrer(Long referrerId, String promoCode)
+    {
+        AdmReferrer referrer = admReferrerService.selectAdmReferrerByReferrerId(referrerId);
+        assertEnabledReferrer(referrer);
+        if (!StringUtils.equals(referrer.getPromoCode(), promoCode))
+        {
+            throw new ServiceException("Referrer is unavailable");
+        }
+        return referrer;
     }
 
     private void assertEnabledReferrer(AdmReferrer referrer)

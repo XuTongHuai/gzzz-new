@@ -79,7 +79,8 @@ export default {
     },
     loadStats() {
       this.loading = true
-      getReferrerStats(this.referrerId).then(response => {
+      const promoCode = sessionStorage.getItem('adm_referrer_promo_code')
+      getReferrerStats(this.referrerId, promoCode).then(response => {
         this.stats = response.data || {}
         sessionStorage.setItem('adm_referrer_stats', JSON.stringify(this.stats))
         if (this.stats.promoCode) {

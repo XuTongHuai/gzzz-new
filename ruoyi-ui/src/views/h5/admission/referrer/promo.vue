@@ -63,13 +63,13 @@ export default {
     }
     this.promoCode = sessionStorage.getItem('adm_referrer_promo_code') || ''
     if (!this.promoCode) {
-      this.loadStats()
+      this.$router.replace('/h5/referrer/login')
     }
   },
   methods: {
     loadStats() {
       this.loading = true
-      getReferrerStats(this.referrerId).then(response => {
+      getReferrerStats(this.referrerId, this.promoCode).then(response => {
         const stats = response.data || {}
         this.promoCode = stats.promoCode || ''
         sessionStorage.setItem('adm_referrer_stats', JSON.stringify(stats))

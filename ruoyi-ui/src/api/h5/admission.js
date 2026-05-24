@@ -53,18 +53,20 @@ export function loginReferrer(data) {
   })
 }
 
-export function getReferrerStats(referrerId) {
+export function getReferrerStats(referrerId, promoCode) {
   return request({
     url: '/h5/referrer/' + referrerId + '/stats',
     method: 'get',
+    params: { promoCode },
     headers: { isToken: false }
   })
 }
 
-export function listReferrerStudents(referrerId) {
+export function listReferrerStudents(referrerId, promoCode) {
   return request({
     url: '/h5/referrer/' + referrerId + '/students',
     method: 'get',
+    params: { promoCode },
     headers: { isToken: false }
   })
 }
