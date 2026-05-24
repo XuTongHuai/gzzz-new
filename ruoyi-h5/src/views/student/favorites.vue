@@ -67,12 +67,19 @@ export default {
       this.$router.push('/student/school/' + school.schoolId)
     },
     removeFavorite(school) {
-      this.favoriteLoadingId = school.schoolId
-      cancelFavoriteSchool(school.schoolId).then(() => {
-        this.favorites = this.favorites.filter(item => item.schoolId !== school.schoolId)
+      if (this.favoriteLoadingId) {
+        return
+      }
+
+      const schoolId = school.schoolId
+      this.favoriteLoadingId = schoolId
+      cancelFavoriteSchool(schoolId).then(() => {
+        this.favorites = this.favorites.filter(item => item.schoolId !== schoolId)
         this.$message.success('已取消收藏')
       }).finally(() => {
-        this.favoriteLoadingId = null
+        if (this.favoriteLoadingId === schoolId) {
+          this.favoriteLoadingId = null
+        }
       })
     }
   }

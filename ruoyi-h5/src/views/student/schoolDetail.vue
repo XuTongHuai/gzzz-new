@@ -69,9 +69,6 @@ export default {
     }
   },
   computed: {
-    hasToken() {
-      return !!getStudentToken()
-    },
     schoolName() {
       return this.school.schoolName || this.school.name || '学校详情'
     },
@@ -81,11 +78,14 @@ export default {
   },
   created() {
     this.getDetail()
-    if (this.hasToken) {
+    if (this.isLoggedIn()) {
       this.loadFavoriteState()
     }
   },
   methods: {
+    isLoggedIn() {
+      return !!getStudentToken()
+    },
     getDetail() {
       this.loading = true
       getH5School(this.$route.params.schoolId).then(response => {
@@ -108,13 +108,16 @@ export default {
       return (data && (data.rows || data.list || data.records)) || []
     },
     requireLogin() {
-      if (this.hasToken) {
+      if (this.isLoggedIn()) {
         return false
       }
       this.$router.push({ path: '/student/login', query: { redirect: this.$route.fullPath } })
       return true
     },
     toggleFavorite() {
+      if (this.favoriteLoading) {
+        return
+      }
       if (this.requireLogin()) {
         return
       }
@@ -130,10 +133,14 @@ export default {
       })
     },
     handleApply() {
+      if (this.applyLoading) {
+        return
+      }
       if (this.requireLogin()) {
         return
       }
 
+      this.applyLoading = true
       this.$confirm(
         '确认报名该学校吗？提交后将生成报名线索，已有有效报名时不能重复报名其他学校。',
         '确认报名',
@@ -143,7 +150,6 @@ export default {
           type: 'warning'
         }
       ).then(() => {
-        this.applyLoading = true
         return applyStudentSchool({ schoolId: this.school.schoolId || this.$route.params.schoolId })
       }).then(() => {
         this.$router.push('/student/success')

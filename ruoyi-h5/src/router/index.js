@@ -37,7 +37,8 @@ const router = new Router({
     },
     {
       path: '/student/success',
-      component: () => import('@/views/student/success')
+      component: () => import('@/views/student/success'),
+      meta: { requiresStudentAuth: true }
     },
     {
       path: '/student/profile',

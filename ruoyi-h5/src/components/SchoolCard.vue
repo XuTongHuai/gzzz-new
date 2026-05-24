@@ -18,8 +18,8 @@
         <span>{{ school.district || '区县待完善' }}</span>
         <span>参考分 {{ school.scoreMin || '不限' }}</span>
       </div>
-      <p v-if="school.introduction || school.summary" class="student-school-card__intro">
-        {{ school.summary || school.introduction }}
+      <p v-if="school.summary || school.intro || school.introduction" class="student-school-card__intro">
+        {{ school.summary || school.intro || school.introduction }}
       </p>
       <div v-if="school.hotMajors || school.lodging" class="student-school-card__tags">
         <span v-if="school.hotMajors">{{ school.hotMajors }}</span>

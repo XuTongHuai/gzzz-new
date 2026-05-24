@@ -68,9 +68,6 @@ export default {
     }
   },
   computed: {
-    hasToken() {
-      return !!getStudentToken()
-    },
     filteredSchools() {
       const keyword = this.keyword.trim()
       if (!keyword) {
@@ -81,11 +78,14 @@ export default {
   },
   created() {
     this.loadSchools()
-    if (this.hasToken) {
+    if (this.isLoggedIn()) {
       this.loadFavorites()
     }
   },
   methods: {
+    isLoggedIn() {
+      return !!getStudentToken()
+    },
     loadSchools() {
       this.loading = true
       this.listLoading = true
@@ -102,7 +102,7 @@ export default {
       const publicRecommend = () => recommendSchools({}).then(response => {
         this.schools = this.normalizeList(response.data)
       })
-      const request = this.hasToken
+      const request = this.isLoggedIn()
         ? getStudentHome().then(response => {
           const data = response.data || {}
           const schools = data.recommendSchools || data.recommendedSchools || []
@@ -139,24 +139,30 @@ export default {
       this.$router.push('/student/school/' + school.schoolId)
     },
     toggleFavorite(school) {
-      if (!this.hasToken) {
+      if (this.favoriteLoadingId) {
+        return
+      }
+      if (!this.isLoggedIn()) {
         this.$router.push({ path: '/student/login', query: { redirect: this.$route.fullPath } })
         return
       }
 
+      const schoolId = school.schoolId
       const favorite = this.isFavorite(school)
-      this.favoriteLoadingId = school.schoolId
-      const request = favorite ? cancelFavoriteSchool(school.schoolId) : favoriteSchool(school.schoolId)
+      this.favoriteLoadingId = schoolId
+      const request = favorite ? cancelFavoriteSchool(schoolId) : favoriteSchool(schoolId)
       request.then(() => {
         if (favorite) {
-          this.favoriteIds = this.favoriteIds.filter(id => id !== school.schoolId)
+          this.favoriteIds = this.favoriteIds.filter(id => id !== schoolId)
           this.$message.success('已取消收藏')
           return
         }
-        this.favoriteIds = this.favoriteIds.concat(school.schoolId)
+        this.favoriteIds = this.favoriteIds.concat(schoolId)
         this.$message.success('已收藏')
       }).finally(() => {
-        this.favoriteLoadingId = null
+        if (this.favoriteLoadingId === schoolId) {
+          this.favoriteLoadingId = null
+        }
       })
     }
   }
