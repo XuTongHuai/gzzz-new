@@ -12,9 +12,8 @@
         <div class="referrer-link-box">{{ promoLink }}</div>
 
         <div class="referrer-qr">
-          <div class="referrer-qr-grid">
-            <span v-for="index in 49" :key="index" :class="{ active: qrCells[index - 1] }"></span>
-          </div>
+          <img v-if="qrDataUrl" class="referrer-qr-image" :src="qrDataUrl" alt="推广二维码">
+          <div v-else class="referrer-qr-placeholder">二维码生成中</div>
           <strong>{{ promoCode || 'PROMO' }}</strong>
           <p>{{ promoLink }}</p>
         </div>
@@ -29,6 +28,7 @@
 </template>
 
 <script>
+import QRCode from 'qrcode'
 import { getReferrerStats } from '@/api/admission'
 
 export default {
@@ -37,6 +37,7 @@ export default {
     return {
       referrerId: '',
       promoCode: '',
+      qrDataUrl: '',
       loading: false
     }
   },
@@ -46,13 +47,14 @@ export default {
         return ''
       }
       return window.location.origin + '/h5/#/student/register?code=' + encodeURIComponent(this.promoCode)
-    },
-    qrCells() {
-      const seed = this.promoCode || 'PROMO'
-      return Array.from({ length: 49 }).map((_, index) => {
-        const code = seed.charCodeAt(index % seed.length)
-        return (code + index) % 3 !== 0
-      })
+    }
+  },
+  watch: {
+    promoLink: {
+      immediate: true,
+      handler(value) {
+        this.generateQr(value)
+      }
     }
   },
   created() {
@@ -67,6 +69,22 @@ export default {
     }
   },
   methods: {
+    generateQr(value) {
+      if (!value) {
+        this.qrDataUrl = ''
+        return
+      }
+      QRCode.toDataURL(value, {
+        errorCorrectionLevel: 'M',
+        margin: 1,
+        width: 220
+      }).then(url => {
+        this.qrDataUrl = url
+      }).catch(() => {
+        this.qrDataUrl = ''
+        this.$message.error('二维码生成失败，请复制推广链接分享')
+      })
+    },
     loadStats() {
       this.loading = true
       getReferrerStats(this.referrerId, this.promoCode).then(response => {
@@ -128,25 +146,26 @@ export default {
   text-align: center;
 }
 
-.referrer-qr-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 12px);
-  gap: 4px;
-  padding: 10px;
+.referrer-qr-image,
+.referrer-qr-placeholder {
+  width: 220px;
+  height: 220px;
+  max-width: 100%;
   border: 2px solid #102033;
   border-radius: 10px;
   background: #fff;
 }
 
-.referrer-qr-grid span {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  background: #e2e8f0;
+.referrer-qr-image {
+  display: block;
 }
 
-.referrer-qr-grid span.active {
-  background: #102033;
+.referrer-qr-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #496273;
+  font-size: 14px;
 }
 
 .referrer-qr strong {
