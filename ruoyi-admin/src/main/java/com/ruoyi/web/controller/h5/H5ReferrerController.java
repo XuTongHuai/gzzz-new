@@ -22,6 +22,7 @@ import com.ruoyi.admission.domain.AdmReferrer;
 import com.ruoyi.admission.domain.AdmSchool;
 import com.ruoyi.admission.domain.AdmStudent;
 import com.ruoyi.admission.domain.bo.ReferrerLoginBo;
+import com.ruoyi.admission.domain.vo.H5ReferrerBriefVo;
 import com.ruoyi.admission.domain.vo.H5ReferrerStatsVo;
 import com.ruoyi.admission.domain.vo.H5StudentVo;
 import com.ruoyi.admission.service.IAdmCommissionService;
@@ -60,6 +61,21 @@ public class H5ReferrerController extends BaseController
 
     @Autowired
     private IAdmCommissionService admCommissionService;
+
+    @GetMapping("/promo/{promoCode}")
+    public AjaxResult promo(@PathVariable String promoCode)
+    {
+        AdmReferrer referrer = admReferrerService.selectAdmReferrerByPromoCode(promoCode);
+        if (referrer == null || "1".equals(referrer.getStatus()))
+        {
+            throw new ServiceException("推广链接不可用");
+        }
+        H5ReferrerBriefVo vo = new H5ReferrerBriefVo();
+        vo.setReferrerId(referrer.getReferrerId());
+        vo.setReferrerName(referrer.getReferrerName());
+        vo.setPromoCode(referrer.getPromoCode());
+        return success(vo);
+    }
 
     @PostMapping("/login")
     public AjaxResult login(@RequestBody ReferrerLoginBo bo)
