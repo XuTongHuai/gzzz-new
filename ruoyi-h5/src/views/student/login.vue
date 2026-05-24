@@ -103,7 +103,7 @@ export default {
               path: '/student/bind-referrer',
               query: {
                 code: this.$route.query.code,
-                redirect: this.normalizeRedirect(this.$route.query.redirect)
+                redirect: this.resolveBindReferrerRedirect()
               }
             })
             return
@@ -127,6 +127,21 @@ export default {
         return fallback
       }
       return value
+    },
+    resolveBindReferrerRedirect() {
+      const redirect = this.$route.query.redirect
+      if (typeof redirect !== 'string') {
+        return this.normalizeRedirect(redirect)
+      }
+
+      const value = redirect.trim()
+      const parts = value.split('?')
+      if (parts[0] !== '/student/bind-referrer' || parts.length < 2) {
+        return this.normalizeRedirect(redirect)
+      }
+
+      const query = new URLSearchParams(parts.slice(1).join('?'))
+      return this.normalizeRedirect(query.get('redirect'))
     },
     goRegister() {
       this.$router.push({

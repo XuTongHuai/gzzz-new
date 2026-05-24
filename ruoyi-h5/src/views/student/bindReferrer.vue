@@ -50,6 +50,7 @@ export default {
       queriedCode: '',
       referrer: null,
       queryLoading: false,
+      queryRequestId: 0,
       binding: false
     }
   },
@@ -77,11 +78,15 @@ export default {
       return /^[A-Za-z0-9_-]{3,32}$/.test(code)
     },
     handlePromoCodeChange() {
+      this.queryRequestId += 1
+      this.queryLoading = false
       if (this.promoCode !== this.queriedCode) {
         this.referrer = null
+        this.queriedCode = ''
       }
     },
     queryReferrer() {
+      const requestId = ++this.queryRequestId
       const code = this.promoCode
       this.referrer = null
       this.queriedCode = code
@@ -97,15 +102,19 @@ export default {
 
       this.queryLoading = true
       getPromoReferrer(code).then(response => {
-        if (this.queriedCode !== code || this.promoCode !== code) {
+        if (requestId !== this.queryRequestId || this.queriedCode !== code || this.promoCode !== code) {
           return
         }
         this.referrer = response.data || null
       }).catch(error => {
-        this.referrer = null
+        if (requestId === this.queryRequestId && this.queriedCode === code && this.promoCode === code) {
+          this.referrer = null
+        }
         throw error
       }).finally(() => {
-        this.queryLoading = false
+        if (requestId === this.queryRequestId && this.queriedCode === code && this.promoCode === code) {
+          this.queryLoading = false
+        }
       })
     },
     confirmBind() {
