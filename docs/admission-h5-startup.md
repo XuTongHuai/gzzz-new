@@ -4,7 +4,7 @@
 
 招生平台 H5 已从后台管理前端 `ruoyi-ui` 拆分为独立项目 `ruoyi-h5`。后台管理端和 H5 端独立构建、独立发布，共用后端 `/h5/**` 接口。
 
-生产环境 H5 部署在 `/h5/` 子路径下，前端路由使用 hash 模式，访问地址形如 `/h5/#/...`。
+生产环境中，H5 独立项目部署到 `/h5/` 子路径；前端使用 hash 路由，生产访问路径形如 `/h5/#/...`，例如 `/h5/#/student/home`。
 
 ## 本地启动
 
@@ -15,7 +15,11 @@ cd D:\赣州职专\gzzz\.worktrees\admission-platform-mvp
 mvn -pl ruoyi-admin -am -DskipTests compile
 ```
 
-编译通过后，可在 IDE 中启动 `ruoyi-admin`，或在本地 Maven 仓库已安装各模块依赖的环境下执行 `mvn -pl ruoyi-admin spring-boot:run`。
+编译通过后，可在 IDE 中启动 `ruoyi-admin`，或在本地 Maven 仓库已安装各模块依赖的环境下执行：
+
+```powershell
+mvn -pl ruoyi-admin spring-boot:run
+```
 
 后台管理端：
 
@@ -37,15 +41,14 @@ npm run dev
 
 ## 本地访问
 
-学生注册页：
+常用本地访问地址：
 
 ```text
+http://localhost:8081/#/student/home
 http://localhost:8081/#/student/register?code=GZTEST001
-```
-
-介绍人登录页：
-
-```text
+http://localhost:8081/#/student/login
+http://localhost:8081/#/student/schools
+http://localhost:8081/#/student/favorites
 http://localhost:8081/#/referrer/login
 ```
 
@@ -56,12 +59,27 @@ http://localhost:8081/#/referrer/login
 推广码：GZTEST001
 ```
 
+开发环境忘记密码验证码固定为 `123456`，用于本地联调和验收。
+
+## 学生端测试流程
+
+1. 打开 `http://localhost:8081/#/student/register?code=GZTEST001`，使用手机号和密码注册学生账号。
+2. 打开 `http://localhost:8081/#/student/login`，使用注册手机号和密码登录。
+3. 进入我的页面，编辑学生基础资料；手机号和推荐人信息不可编辑。
+4. 进入 `http://localhost:8081/#/student/schools`，浏览学校列表和学校详情。
+5. 在学校详情页收藏学校，再进入 `http://localhost:8081/#/student/favorites` 确认可取消收藏。
+6. 在学校详情页提交报名，只需选择学校。
+7. 进入我的报名页面，确认当前学生只有一个有效报名线索。
+
 ## 生产访问
 
-H5 端生产构建的 `publicPath` 为 `/h5/`，发布后访问地址为：
+H5 端生产构建的 `publicPath` 为 `/h5/`，发布后常用访问地址为：
 
 ```text
+https://域名/h5/#/student/home
 https://域名/h5/#/student/register?code=推广码
+https://域名/h5/#/student/login
+https://域名/h5/#/student/schools
 https://域名/h5/#/referrer/login
 ```
 

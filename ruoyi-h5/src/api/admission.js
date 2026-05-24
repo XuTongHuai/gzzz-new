@@ -1,14 +1,5 @@
 import request from '@/utils/request'
 
-export function registerStudent(data) {
-  return request({
-    url: '/h5/admission/student/register',
-    method: 'post',
-    data,
-    headers: { isToken: false }
-  })
-}
-
 export function listH5Schools(query) {
   return request({
     url: '/h5/admission/schools',
