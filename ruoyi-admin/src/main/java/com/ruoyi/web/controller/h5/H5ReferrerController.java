@@ -2,8 +2,10 @@ package com.ruoyi.web.controller.h5;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -165,13 +167,20 @@ public class H5ReferrerController extends BaseController
 
     private Map<Long, AdmSchool> buildSchoolMap(Map<Long, AdmLead> latestLeadMap)
     {
+        Set<Long> schoolIds = latestLeadMap.values().stream()
+                .map(AdmLead::getSchoolId)
+                .filter(id -> id != null)
+                .collect(Collectors.toCollection(HashSet::new));
         Map<Long, AdmSchool> schoolMap = new HashMap<>();
-        for (AdmLead lead : latestLeadMap.values())
+        if (schoolIds.isEmpty())
         {
-            Long schoolId = lead.getSchoolId();
-            if (schoolId != null && !schoolMap.containsKey(schoolId))
+            return schoolMap;
+        }
+        for (AdmSchool school : admSchoolService.selectAdmSchoolList(new AdmSchool()))
+        {
+            if (schoolIds.contains(school.getSchoolId()))
             {
-                schoolMap.put(schoolId, admSchoolService.selectAdmSchoolBySchoolId(schoolId));
+                schoolMap.put(school.getSchoolId(), school);
             }
         }
         return schoolMap;
