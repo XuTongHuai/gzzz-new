@@ -23,6 +23,21 @@ export function updateStudent(data) {
   })
 }
 
+export function resetStudentPassword(studentId, password) {
+  return request({
+    url: '/admission/student/' + studentId + '/password',
+    method: 'put',
+    data: { passwordHash: password }
+  })
+}
+
+export function changeStudentLoginStatus(studentId, loginStatus) {
+  return request({
+    url: '/admission/student/' + studentId + '/login-status/' + loginStatus,
+    method: 'put'
+  })
+}
+
 export function changeStudentReferrer(studentId, referrerId) {
   return request({
     url: '/admission/student/' + studentId + '/referrer/' + referrerId,

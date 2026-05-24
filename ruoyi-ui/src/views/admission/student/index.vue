@@ -42,11 +42,23 @@
           <dict-tag :options="dict.type.adm_student_status" :value="scope.row.studentStatus" />
         </template>
       </el-table-column>
+      <el-table-column label="登录状态" align="center" prop="loginStatus" width="90">
+        <template slot-scope="scope">
+          <el-tag :type="scope.row.loginStatus === '1' ? 'danger' : 'success'">
+            {{ scope.row.loginStatus === '1' ? '禁用' : '正常' }}
+          </el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="最后登录" align="center" prop="lastLoginTime" width="160" />
       <el-table-column label="来源" align="center" prop="registerSource" width="100" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="210">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="330">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)" v-hasPermi="['admission:student:edit']">修改</el-button>
           <el-button size="mini" type="text" icon="el-icon-user" @click="handleReferrer(scope.row)" v-hasPermi="['admission:student:edit']">修改介绍人</el-button>
+          <el-button size="mini" type="text" icon="el-icon-lock" @click="handleResetPassword(scope.row)" v-hasPermi="['admission:student:edit']">重置密码</el-button>
+          <el-button size="mini" type="text" icon="el-icon-switch-button" @click="handleLoginStatus(scope.row)" v-hasPermi="['admission:student:edit']">
+            {{ scope.row.loginStatus === '1' ? '启用登录' : '禁用登录' }}
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -108,11 +120,26 @@
         <el-button @click="cancelReferrer">取 消</el-button>
       </div>
     </el-dialog>
+
+    <el-dialog title="重置学生密码" :visible.sync="passwordOpen" width="420px" append-to-body>
+      <el-form ref="passwordForm" :model="passwordForm" :rules="passwordRules" label-width="90px">
+        <el-form-item label="学生ID">
+          <el-input v-model="passwordForm.studentId" disabled />
+        </el-form-item>
+        <el-form-item label="新密码" prop="password">
+          <el-input v-model="passwordForm.password" show-password placeholder="请输入新密码" />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitPassword">确 定</el-button>
+        <el-button @click="passwordOpen = false">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listStudent, getStudent, updateStudent, changeStudentReferrer } from '@/api/admission/student'
+import { listStudent, getStudent, updateStudent, resetStudentPassword, changeStudentLoginStatus, changeStudentReferrer } from '@/api/admission/student'
 
 export default {
   name: 'AdmissionStudent',
@@ -128,6 +155,7 @@ export default {
       title: '',
       open: false,
       referrerOpen: false,
+      passwordOpen: false,
       queryParams: {
         pageNum: 1,
         pageSize: 10,
@@ -137,12 +165,16 @@ export default {
       },
       form: {},
       referrerForm: {},
+      passwordForm: { studentId: undefined, password: undefined },
       rules: {
         studentName: [{ required: true, message: '学生姓名不能为空', trigger: 'blur' }],
         phone: [{ required: true, message: '手机号不能为空', trigger: 'blur' }]
       },
       referrerRules: {
         referrerId: [{ required: true, message: '介绍人ID不能为空', trigger: 'blur' }]
+      },
+      passwordRules: {
+        password: [{ required: true, message: '新密码不能为空', trigger: 'blur' }]
       }
     }
   },
@@ -239,6 +271,30 @@ export default {
             this.getList()
           })
         }
+      })
+    },
+    handleResetPassword(row) {
+      this.passwordForm = { studentId: row.studentId, password: undefined }
+      this.passwordOpen = true
+    },
+    submitPassword() {
+      this.$refs['passwordForm'].validate(valid => {
+        if (valid) {
+          resetStudentPassword(this.passwordForm.studentId, this.passwordForm.password).then(() => {
+            this.$modal.msgSuccess('重置成功')
+            this.passwordOpen = false
+          })
+        }
+      })
+    },
+    handleLoginStatus(row) {
+      const nextStatus = row.loginStatus === '1' ? '0' : '1'
+      const text = nextStatus === '1' ? '禁用' : '启用'
+      this.$modal.confirm('确认' + text + '该学生登录吗？').then(() => {
+        return changeStudentLoginStatus(row.studentId, nextStatus)
+      }).then(() => {
+        this.$modal.msgSuccess(text + '成功')
+        this.getList()
       })
     },
     handleExport() {

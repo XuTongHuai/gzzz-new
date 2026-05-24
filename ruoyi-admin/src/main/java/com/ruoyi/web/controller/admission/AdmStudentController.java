@@ -1,6 +1,7 @@
 package com.ruoyi.web.controller.admission;
 
 import java.util.List;
+import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -64,6 +65,22 @@ public class AdmStudentController extends BaseController
     {
         admStudent.setUpdateBy(getUsername());
         return toAjax(admStudentService.updateAdmStudent(admStudent));
+    }
+
+    @PreAuthorize("@ss.hasPermi('admission:student:edit')")
+    @Log(title = "Admission student password reset", businessType = BusinessType.UPDATE)
+    @PutMapping("/{studentId}/password")
+    public AjaxResult resetPassword(@PathVariable Long studentId, @RequestBody Map<String, String> passwordForm)
+    {
+        return toAjax(admStudentService.resetStudentPasswordByAdmin(studentId, passwordForm.get("passwordHash"), getUsername()));
+    }
+
+    @PreAuthorize("@ss.hasPermi('admission:student:edit')")
+    @Log(title = "Admission student login status", businessType = BusinessType.UPDATE)
+    @PutMapping("/{studentId}/login-status/{loginStatus}")
+    public AjaxResult changeLoginStatus(@PathVariable Long studentId, @PathVariable String loginStatus)
+    {
+        return toAjax(admStudentService.changeLoginStatus(studentId, loginStatus, getUsername()));
     }
 
     @PreAuthorize("@ss.hasPermi('admission:student:edit')")
