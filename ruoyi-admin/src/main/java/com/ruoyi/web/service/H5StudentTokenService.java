@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import com.ruoyi.admission.domain.AdmStudent;
+import com.ruoyi.admission.service.IAdmStudentService;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.constant.HttpStatus;
 import com.ruoyi.common.core.redis.RedisCache;
@@ -43,6 +44,9 @@ public class H5StudentTokenService
 
     @Autowired
     private RedisCache redisCache;
+
+    @Autowired
+    private IAdmStudentService admStudentService;
 
     public String createToken(AdmStudent student)
     {
@@ -92,7 +96,13 @@ public class H5StudentTokenService
         H5StudentLoginUser loginUser = getLoginUser(request);
         if (loginUser == null || loginUser.getStudentId() == null)
         {
-            throw new ServiceException("学生登录已过期，请重新登录", HttpStatus.UNAUTHORIZED);
+            throwUnauthorized();
+        }
+        AdmStudent student = admStudentService.selectAdmStudentByStudentId(loginUser.getStudentId());
+        if (student == null || "1".equals(student.getLoginStatus()) || "9".equals(student.getStudentStatus())
+                || isPasswordChangedAfterLogin(student, loginUser))
+        {
+            throwUnauthorized();
         }
         return loginUser.getStudentId();
     }
@@ -120,9 +130,24 @@ public class H5StudentTokenService
 
     private void refreshToken(H5StudentLoginUser loginUser)
     {
-        loginUser.setLoginTime(System.currentTimeMillis());
-        loginUser.setExpireTime(loginUser.getLoginTime() + expireTime * MILLIS_MINUTE);
+        long now = System.currentTimeMillis();
+        if (loginUser.getLoginTime() == null)
+        {
+            loginUser.setLoginTime(now);
+        }
+        loginUser.setExpireTime(now + expireTime * MILLIS_MINUTE);
         redisCache.setCacheObject(getTokenKey(loginUser.getToken()), loginUser, expireTime, TimeUnit.MINUTES);
+    }
+
+    private boolean isPasswordChangedAfterLogin(AdmStudent student, H5StudentLoginUser loginUser)
+    {
+        return student.getPwdUpdateTime() != null && loginUser.getLoginTime() != null
+                && student.getPwdUpdateTime().getTime() > loginUser.getLoginTime();
+    }
+
+    private void throwUnauthorized()
+    {
+        throw new ServiceException("\u5b66\u751f\u767b\u5f55\u5df2\u8fc7\u671f\uff0c\u8bf7\u91cd\u65b0\u767b\u5f55", HttpStatus.UNAUTHORIZED);
     }
 
     private String createToken(Map<String, Object> claims)

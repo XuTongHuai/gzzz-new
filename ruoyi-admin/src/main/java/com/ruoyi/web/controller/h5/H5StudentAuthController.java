@@ -2,6 +2,7 @@ package com.ruoyi.web.controller.h5;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,6 +17,7 @@ import com.ruoyi.admission.service.IAdmStudentService;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.web.service.H5StudentTokenService;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -29,6 +31,9 @@ public class H5StudentAuthController extends BaseController
 
     @Autowired
     private H5StudentTokenService h5StudentTokenService;
+
+    @Value("${admission.h5.student.dev-reset-code-enabled:false}")
+    private boolean devResetCodeEnabled;
 
     @PostMapping("/register")
     public AjaxResult register(@RequestBody StudentRegisterBo bo)
@@ -54,7 +59,11 @@ public class H5StudentAuthController extends BaseController
     @PostMapping("/send-reset-code")
     public AjaxResult sendResetCode(@RequestBody StudentResetPasswordBo bo)
     {
-        return success("开发环境验证码为 123456");
+        if (!devResetCodeEnabled)
+        {
+            throw new ServiceException("\u9a8c\u8bc1\u7801\u670d\u52a1\u672a\u914d\u7f6e");
+        }
+        return success("验证码已发送");
     }
 
     @PostMapping("/reset-password")

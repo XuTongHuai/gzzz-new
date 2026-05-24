@@ -112,7 +112,7 @@ export default {
       sendResetCode({ phone: this.form.phone }).then(() => {
         let message = '验证码已发送'
         if (process.env.NODE_ENV === 'development') {
-          message += '，开发环境验证码为 123456'
+          message += '，本地联调如已开启后端开发验证码，可使用 123456'
         }
         this.$message.success(message)
       }).finally(() => {

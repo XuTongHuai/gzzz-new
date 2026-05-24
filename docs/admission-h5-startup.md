@@ -59,7 +59,7 @@ http://localhost:8081/#/referrer/login
 推广码：GZTEST001
 ```
 
-开发环境忘记密码验证码固定为 `123456`，用于本地联调和验收。
+本地联调如需使用固定忘记密码验证码，需要在后端配置 `admission.h5.student.dev-reset-code-enabled=true`，开启后验证码为 `123456`。该配置生产环境应保持关闭，并替换为短信验证码服务。
 
 ## 学生端测试流程
 

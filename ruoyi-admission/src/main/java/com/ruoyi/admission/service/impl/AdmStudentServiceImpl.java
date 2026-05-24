@@ -3,6 +3,7 @@ package com.ruoyi.admission.service.impl;
 import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.ruoyi.admission.domain.AdmReferrer;
 import com.ruoyi.admission.domain.AdmStudent;
@@ -28,6 +29,9 @@ public class AdmStudentServiceImpl implements IAdmStudentService
 
     @Autowired
     private AdmReferrerMapper admReferrerMapper;
+
+    @Value("${admission.h5.student.dev-reset-code-enabled:false}")
+    private boolean devResetCodeEnabled;
 
     @Override
     public AdmStudent selectAdmStudentByStudentId(Long studentId)
@@ -183,6 +187,10 @@ public class AdmStudentServiceImpl implements IAdmStudentService
         if (bo == null || StringUtils.isBlank(bo.getPhone()) || StringUtils.isBlank(bo.getPassword()))
         {
             throw new ServiceException("手机号和新密码不能为空");
+        }
+        if (!devResetCodeEnabled)
+        {
+            throw new ServiceException("\u9a8c\u8bc1\u7801\u670d\u52a1\u672a\u542f\u7528");
         }
         if (StringUtils.isBlank(bo.getCode()) || !"123456".equals(bo.getCode()))
         {

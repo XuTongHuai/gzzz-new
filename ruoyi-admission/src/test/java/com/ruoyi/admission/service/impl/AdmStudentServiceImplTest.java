@@ -29,6 +29,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 class AdmStudentServiceImplTest
@@ -246,6 +247,7 @@ class AdmStudentServiceImplTest
     @Test
     void resetStudentPasswordUpdatesPasswordHash()
     {
+        ReflectionTestUtils.setField(service, "devResetCodeEnabled", true);
         AdmStudent student = new AdmStudent();
         student.setStudentId(100L);
         when(admStudentMapper.selectAdmStudentByPhone("13870000001")).thenReturn(student);
@@ -265,8 +267,24 @@ class AdmStudentServiceImplTest
     }
 
     @Test
+    void resetStudentPasswordRejectsFixedCodeWhenDevResetCodeDisabled()
+    {
+        StudentResetPasswordBo bo = new StudentResetPasswordBo();
+        bo.setPhone("13870000001");
+        bo.setCode("123456");
+        bo.setPassword("new-password");
+
+        ServiceException ex = assertThrows(ServiceException.class, () -> service.resetStudentPassword(bo));
+
+        assertEquals("\u9a8c\u8bc1\u7801\u670d\u52a1\u672a\u542f\u7528", ex.getMessage());
+        verify(admStudentMapper, never()).selectAdmStudentByPhone(any());
+        verify(admStudentMapper, never()).updateStudentPassword(any(), any(), any());
+    }
+
+    @Test
     void resetStudentPasswordRejectsWrongCode()
     {
+        ReflectionTestUtils.setField(service, "devResetCodeEnabled", true);
         StudentResetPasswordBo bo = new StudentResetPasswordBo();
         bo.setPhone("13870000001");
         bo.setCode("000000");
