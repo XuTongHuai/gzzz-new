@@ -16,6 +16,9 @@
           </div>
           <div class="referrer-student-meta">
             <span>手机号 {{ student.phoneMasked || '-' }}</span>
+            <span>中考分数 {{ student.examScore || '-' }}</span>
+            <span>所在区县 {{ student.district || '-' }}</span>
+            <span>毕业学校 {{ student.graduateSchool || '-' }}</span>
             <span>报名学校 {{ student.schoolName || '暂未报名' }}</span>
             <span>报名时间 {{ student.applyTime || '-' }}</span>
           </div>
