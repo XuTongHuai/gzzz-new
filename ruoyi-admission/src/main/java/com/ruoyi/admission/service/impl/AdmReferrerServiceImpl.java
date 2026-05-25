@@ -1,8 +1,8 @@
 package com.ruoyi.admission.service.impl;
 
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import com.ruoyi.admission.domain.AdmReferrer;
 import com.ruoyi.admission.mapper.AdmReferrerMapper;
@@ -17,7 +17,11 @@ import com.ruoyi.common.utils.StringUtils;
 @Service
 public class AdmReferrerServiceImpl implements IAdmReferrerService
 {
-    private static final String PROMO_CODE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    private static final String PROMO_CODE_PREFIX = "GZ";
+
+    private static final long MAX_PROMO_CODE_SEQUENCE = 999999L;
+
+    private static final int PROMO_CODE_GENERATE_RETRY_TIMES = 5;
 
     @Autowired
     private AdmReferrerMapper admReferrerMapper;
@@ -49,19 +53,27 @@ public class AdmReferrerServiceImpl implements IAdmReferrerService
     @Override
     public int insertAdmReferrer(AdmReferrer admReferrer)
     {
-        if (StringUtils.isEmpty(admReferrer.getPromoCode()))
-        {
-            admReferrer.setPromoCode(generatePromoCode());
-        }
         if (!checkPhoneUnique(admReferrer))
         {
             throw new ServiceException("手机号已存在");
         }
-        if (!checkPromoCodeUnique(admReferrer))
+
+        for (int i = 0; i < PROMO_CODE_GENERATE_RETRY_TIMES; i++)
         {
-            throw new ServiceException("推广码已存在");
+            admReferrer.setPromoCode(generatePromoCode());
+            try
+            {
+                return admReferrerMapper.insertAdmReferrer(admReferrer);
+            }
+            catch (DuplicateKeyException e)
+            {
+                if (i == PROMO_CODE_GENERATE_RETRY_TIMES - 1)
+                {
+                    throw new ServiceException("推广码生成冲突，请重试");
+                }
+            }
         }
-        return admReferrerMapper.insertAdmReferrer(admReferrer);
+        throw new ServiceException("推广码生成失败，请重试");
     }
 
     @Override
@@ -71,10 +83,7 @@ public class AdmReferrerServiceImpl implements IAdmReferrerService
         {
             throw new ServiceException("手机号已存在");
         }
-        if (!checkPromoCodeUnique(admReferrer))
-        {
-            throw new ServiceException("推广码已存在");
-        }
+        admReferrer.setPromoCode(null);
         return admReferrerMapper.updateAdmReferrer(admReferrer);
     }
 
@@ -116,24 +125,25 @@ public class AdmReferrerServiceImpl implements IAdmReferrerService
 
     private String generatePromoCode()
     {
-        for (int i = 0; i < 5; i++)
+        Long maxSequence = admReferrerMapper.selectMaxPromoCodeSequence();
+        long nextSequence = maxSequence == null ? 1L : maxSequence + 1L;
+        for (int i = 0; i < PROMO_CODE_GENERATE_RETRY_TIMES; i++, nextSequence++)
         {
-            String promoCode = "R" + Long.toString(System.currentTimeMillis(), 36).toUpperCase() + randomSuffix(6);
+            if (nextSequence > MAX_PROMO_CODE_SEQUENCE)
+            {
+                break;
+            }
+            String promoCode = formatPromoCode(nextSequence);
             if (StringUtils.isNull(admReferrerMapper.checkPromoCodeUnique(promoCode)))
             {
                 return promoCode;
             }
         }
-        throw new ServiceException("生成推广码失败，请重试");
+        throw new ServiceException("推广码生成失败，请重试");
     }
 
-    private String randomSuffix(int length)
+    private String formatPromoCode(long sequence)
     {
-        StringBuilder suffix = new StringBuilder(length);
-        for (int i = 0; i < length; i++)
-        {
-            suffix.append(PROMO_CODE_CHARS.charAt(ThreadLocalRandom.current().nextInt(PROMO_CODE_CHARS.length())));
-        }
-        return suffix.toString();
+        return PROMO_CODE_PREFIX + String.format("%06d", sequence);
     }
 }

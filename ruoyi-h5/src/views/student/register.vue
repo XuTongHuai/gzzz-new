@@ -40,7 +40,20 @@
           </el-form-item>
 
           <el-form-item label="所在区县" prop="district">
-            <el-input v-model.trim="form.district" placeholder="例如：章贡区" />
+            <el-select
+              v-model="form.district"
+              class="student-district-select"
+              filterable
+              placeholder="请选择所在区县"
+              :loading="districtLoading"
+            >
+              <el-option
+                v-for="dict in districtOptions"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
           </el-form-item>
 
           <el-form-item label="毕业学校" prop="graduateSchool">
@@ -72,6 +85,7 @@
 
 <script>
 import { registerStudent } from '@/api/studentAuth'
+import { getH5Dicts } from '@/api/dict'
 import { setStudentInfo, setStudentToken } from '@/utils/auth'
 
 export default {
@@ -127,6 +141,8 @@ export default {
 
     return {
       loading: false,
+      districtLoading: false,
+      districtOptions: [],
       form: {
         studentName: '',
         phone: '',
@@ -144,7 +160,7 @@ export default {
         password: [{ validator: validatePassword, trigger: 'blur' }],
         confirmPassword: [{ validator: validatePassword, trigger: 'blur' }],
         examScore: [{ validator: validateExamScore, trigger: 'blur' }],
-        district: [{ required: true, message: '请输入所在区县', trigger: 'blur' }],
+        district: [{ required: true, message: '请选择所在区县', trigger: 'change' }],
         parentPhone: [{ validator: validateOptionalPhone, trigger: 'blur' }],
         promoCode: [{ validator: validatePromoCode, trigger: 'blur' }]
       }
@@ -152,8 +168,26 @@ export default {
   },
   created() {
     this.form.promoCode = this.$route.query.code || ''
+    this.loadDistrictOptions()
   },
   methods: {
+    loadDistrictOptions() {
+      this.districtLoading = true
+      getH5Dicts('adm_ganzhou_district').then(response => {
+        this.districtOptions = this.normalizeDictOptions(response.data)
+      }).finally(() => {
+        this.districtLoading = false
+      })
+    },
+    normalizeDictOptions(data) {
+      if (!Array.isArray(data)) {
+        return []
+      }
+      return data.map(item => ({
+        label: item.dictLabel || item.label,
+        value: item.dictValue || item.value
+      })).filter(item => item.label && item.value)
+    },
     submitForm() {
       this.$refs.form.validate(valid => {
         if (!valid) {

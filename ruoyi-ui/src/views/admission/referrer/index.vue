@@ -69,7 +69,11 @@
           <el-input v-model="form.phone" placeholder="请输入手机号" />
         </el-form-item>
         <el-form-item label="推广码" prop="promoCode">
-          <el-input v-model="form.promoCode" placeholder="请输入推广码" />
+          <el-input
+            v-model="form.promoCode"
+            :placeholder="form.referrerId ? '系统自动生成，不可修改' : '保存后自动生成'"
+            disabled
+          />
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="form.status">
@@ -177,14 +181,16 @@ export default {
     submitForm() {
       this.$refs['form'].validate(valid => {
         if (valid) {
-          if (this.form.referrerId !== undefined) {
-            updateReferrer(this.form).then(() => {
+          const data = { ...this.form }
+          delete data.promoCode
+          if (data.referrerId !== undefined) {
+            updateReferrer(data).then(() => {
               this.$modal.msgSuccess('修改成功')
               this.open = false
               this.getList()
             })
           } else {
-            addReferrer(this.form).then(() => {
+            addReferrer(data).then(() => {
               this.$modal.msgSuccess('新增成功')
               this.open = false
               this.getList()
@@ -210,4 +216,3 @@ export default {
   }
 }
 </script>
-

@@ -27,7 +27,9 @@ import com.ruoyi.admission.service.IAdmStudentService;
 import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.domain.entity.SysDictData;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.system.service.ISysDictTypeService;
 
 /**
  * Public H5 admission APIs.
@@ -48,6 +50,9 @@ public class H5AdmissionController extends BaseController
     @Autowired
     private IAdmMajorService admMajorService;
 
+    @Autowired
+    private ISysDictTypeService dictTypeService;
+
     @PostMapping("/student/register")
     public AjaxResult register(@RequestBody StudentRegisterBo bo)
     {
@@ -60,6 +65,17 @@ public class H5AdmissionController extends BaseController
         return success(selectEnabledSchools().stream()
                 .map(this::toSchoolVo)
                 .collect(Collectors.toList()));
+    }
+
+    @GetMapping("/dicts/{dictType}")
+    public AjaxResult dicts(@PathVariable String dictType)
+    {
+        List<SysDictData> data = dictTypeService.selectDictDataByType(dictType);
+        if (data == null)
+        {
+            data = new ArrayList<>();
+        }
+        return success(data);
     }
 
     @GetMapping("/schools/{schoolId}")

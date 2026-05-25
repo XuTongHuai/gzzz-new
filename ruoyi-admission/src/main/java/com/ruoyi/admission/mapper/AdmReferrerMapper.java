@@ -27,4 +27,6 @@ public interface AdmReferrerMapper
     public AdmReferrer checkPhoneUnique(String phone);
 
     public AdmReferrer checkPromoCodeUnique(String promoCode);
+
+    public Long selectMaxPromoCodeSequence();
 }
