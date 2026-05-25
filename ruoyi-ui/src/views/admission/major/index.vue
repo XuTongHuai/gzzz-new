@@ -68,8 +68,23 @@
 
     <el-dialog :title="title" :visible.sync="open" width="620px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="90px">
-        <el-form-item label="学校ID" prop="schoolId">
-          <el-input-number v-model="form.schoolId" controls-position="right" :min="1" />
+        <el-form-item label="所属学校" prop="schoolId">
+          <el-select
+            v-model="form.schoolId"
+            placeholder="请选择学校"
+            filterable
+            clearable
+            :loading="schoolLoading"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="school in schoolOptions"
+              :key="school.schoolId"
+              :label="formatSchoolOption(school)"
+              :value="school.schoolId"
+              :disabled="school.status === '1'"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="专业名称" prop="majorName">
           <el-input v-model="form.majorName" placeholder="请输入专业名称" />
@@ -107,6 +122,7 @@
 
 <script>
 import { listMajor, getMajor, delMajor, addMajor, updateMajor } from '@/api/admission/major'
+import { listSchool } from '@/api/admission/school'
 
 export default {
   name: 'AdmissionMajor',
@@ -120,6 +136,8 @@ export default {
       showSearch: true,
       total: 0,
       majorList: [],
+      schoolLoading: false,
+      schoolOptions: [],
       title: '',
       open: false,
       queryParams: {
@@ -131,7 +149,7 @@ export default {
       },
       form: {},
       rules: {
-        schoolId: [{ required: true, message: '学校ID不能为空', trigger: 'blur' }],
+        schoolId: [{ required: true, message: '请选择学校', trigger: 'change' }],
         majorName: [{ required: true, message: '专业名称不能为空', trigger: 'blur' }],
         status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
       }
@@ -139,6 +157,7 @@ export default {
   },
   created() {
     this.getList()
+    this.getSchoolOptions()
   },
   methods: {
     getList() {
@@ -148,6 +167,18 @@ export default {
         this.total = response.total
         this.loading = false
       })
+    },
+    getSchoolOptions() {
+      this.schoolLoading = true
+      listSchool({ pageNum: 1, pageSize: 1000 }).then(response => {
+        this.schoolOptions = response.rows || []
+      }).finally(() => {
+        this.schoolLoading = false
+      })
+    },
+    formatSchoolOption(school) {
+      const statusText = school.status === '1' ? '（已停用）' : ''
+      return `${school.schoolName || '-'} / ID: ${school.schoolId}${statusText}`
     },
     cancel() {
       this.open = false
