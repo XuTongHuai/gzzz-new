@@ -123,19 +123,19 @@
               <el-input v-model="form.hotMajors" placeholder="请输入热门专业" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item label="最低学费" prop="tuitionMin">
-              <el-input-number v-model="form.tuitionMin" controls-position="right" :min="0" :precision="2" />
+              <el-input-number v-model="form.tuitionMin" controls-position="right" :min="0" :precision="2" style="width: 100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item label="最高学费" prop="tuitionMax">
-              <el-input-number v-model="form.tuitionMax" controls-position="right" :min="0" :precision="2" />
+              <el-input-number v-model="form.tuitionMax" controls-position="right" :min="0" :precision="2" style="width: 100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item label="返佣金额" prop="commissionAmount">
-              <el-input-number v-model="form.commissionAmount" controls-position="right" :min="0" :precision="2" />
+              <el-input-number v-model="form.commissionAmount" controls-position="right" :min="0" :precision="2" style="width: 100%" />
             </el-form-item>
           </el-col>
           <el-col :span="24">
