@@ -85,7 +85,9 @@
           <el-input-number v-model="form.examScore" controls-position="right" :min="0" />
         </el-form-item>
         <el-form-item label="区县" prop="district">
-          <el-input v-model="form.district" placeholder="请输入区县" />
+          <el-select v-model="form.district" placeholder="请选择区县" filterable clearable style="width: 100%">
+            <el-option v-for="dict in dict.type.adm_ganzhou_district" :key="dict.value" :label="dict.label" :value="dict.value" />
+          </el-select>
         </el-form-item>
         <el-form-item label="毕业学校" prop="graduateSchool">
           <el-input v-model="form.graduateSchool" placeholder="请输入毕业学校" />
@@ -165,7 +167,7 @@ import { listReferrer } from '@/api/admission/referrer'
 
 export default {
   name: 'AdmissionStudent',
-  dicts: ['adm_student_status'],
+  dicts: ['adm_student_status', 'adm_ganzhou_district'],
   data() {
     return {
       loading: true,

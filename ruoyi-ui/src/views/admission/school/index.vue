@@ -5,7 +5,9 @@
         <el-input v-model="queryParams.schoolName" placeholder="请输入学校名称" clearable @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item label="区县" prop="district">
-        <el-input v-model="queryParams.district" placeholder="请输入区县" clearable @keyup.enter.native="handleQuery" />
+        <el-select v-model="queryParams.district" placeholder="请选择区县" clearable filterable>
+          <el-option v-for="dict in dict.type.adm_ganzhou_district" :key="dict.value" :label="dict.label" :value="dict.value" />
+        </el-select>
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-select v-model="queryParams.status" placeholder="学校状态" clearable>
@@ -74,7 +76,9 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="区县" prop="district">
-              <el-input v-model="form.district" placeholder="请输入区县" />
+              <el-select v-model="form.district" placeholder="请选择区县" filterable clearable style="width: 100%">
+                <el-option v-for="dict in dict.type.adm_ganzhou_district" :key="dict.value" :label="dict.label" :value="dict.value" />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -166,7 +170,7 @@ import { listSchool, getSchool, delSchool, addSchool, updateSchool } from '@/api
 
 export default {
   name: 'AdmissionSchool',
-  dicts: ['adm_school_status', 'adm_lodging'],
+  dicts: ['adm_school_status', 'adm_lodging', 'adm_ganzhou_district'],
   data() {
     return {
       loading: true,
@@ -293,4 +297,3 @@ export default {
   }
 }
 </script>
-
