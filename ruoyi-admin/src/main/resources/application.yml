@@ -145,3 +145,9 @@ xss:
   excludes: /system/notice
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
+
+# 忘记密码的固定验证码现在默认关闭。如本地联调要用 123456，需要加后端配置：
+admission:
+  h5:
+    student:
+      dev-reset-code-enabled: false
