@@ -113,11 +113,26 @@
 
     <el-dialog title="修改介绍人" :visible.sync="referrerOpen" width="420px" append-to-body @close="resetReferrerForm">
       <el-form ref="referrerForm" :model="referrerForm" :rules="referrerRules" label-width="100px">
-        <el-form-item label="学生ID">
-          <el-input v-model="referrerForm.studentId" disabled />
+        <el-form-item label="学生姓名">
+          <el-input v-model="referrerForm.studentName" disabled />
         </el-form-item>
-        <el-form-item label="介绍人ID" prop="referrerId">
-          <el-input-number v-model="referrerForm.referrerId" controls-position="right" :min="1" />
+        <el-form-item label="介绍人" prop="referrerId">
+          <el-select
+            v-model="referrerForm.referrerId"
+            placeholder="请选择介绍人"
+            filterable
+            clearable
+            :loading="referrerLoading"
+            style="width: 100%"
+          >
+            <el-option
+              v-for="referrer in referrerOptions"
+              :key="referrer.referrerId"
+              :label="formatReferrerOption(referrer)"
+              :value="referrer.referrerId"
+              :disabled="referrer.status === '1'"
+            />
+          </el-select>
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -145,6 +160,7 @@
 
 <script>
 import { listStudent, getStudent, updateStudent, resetStudentPassword, changeStudentLoginStatus, changeStudentReferrer } from '@/api/admission/student'
+import { listReferrer } from '@/api/admission/referrer'
 
 export default {
   name: 'AdmissionStudent',
@@ -157,6 +173,8 @@ export default {
       showSearch: true,
       total: 0,
       studentList: [],
+      referrerLoading: false,
+      referrerOptions: [],
       title: '',
       open: false,
       referrerOpen: false,
@@ -175,9 +193,7 @@ export default {
         studentName: [{ required: true, message: '学生姓名不能为空', trigger: 'blur' }],
         phone: [{ required: true, message: '手机号不能为空', trigger: 'blur' }]
       },
-      referrerRules: {
-        referrerId: [{ required: true, message: '介绍人ID不能为空', trigger: 'blur' }]
-      },
+      referrerRules: {},
       passwordRules: {
         password: [{ required: true, message: '新密码不能为空', trigger: 'blur' }]
       }
@@ -185,6 +201,7 @@ export default {
   },
   created() {
     this.getList()
+    this.getReferrerOptions()
   },
   methods: {
     getList() {
@@ -194,6 +211,19 @@ export default {
         this.total = response.total
         this.loading = false
       })
+    },
+    getReferrerOptions() {
+      this.referrerLoading = true
+      listReferrer({ pageNum: 1, pageSize: 1000 }).then(response => {
+        this.referrerOptions = response.rows || []
+      }).finally(() => {
+        this.referrerLoading = false
+      })
+    },
+    formatReferrerOption(referrer) {
+      const phoneText = referrer.phone ? ` / ${referrer.phone}` : ''
+      const statusText = referrer.status === '1' ? '（已停用）' : ''
+      return `${referrer.referrerName || '-'}${phoneText} / ID: ${referrer.referrerId}${statusText}`
     },
     cancel() {
       this.open = false
@@ -252,6 +282,7 @@ export default {
       this.resetReferrerForm()
       this.referrerForm = {
         studentId: row.studentId,
+        studentName: row.studentName,
         referrerId: row.referrerId
       }
       this.referrerOpen = true
@@ -263,6 +294,7 @@ export default {
     resetReferrerForm() {
       this.referrerForm = {
         studentId: undefined,
+        studentName: undefined,
         referrerId: undefined
       }
       this.resetForm('referrerForm')
@@ -270,7 +302,10 @@ export default {
     submitReferrer() {
       this.$refs['referrerForm'].validate(valid => {
         if (valid) {
-          changeStudentReferrer(this.referrerForm.studentId, this.referrerForm.referrerId).then(() => {
+          const referrerId = this.referrerForm.referrerId === undefined || this.referrerForm.referrerId === ''
+            ? null
+            : this.referrerForm.referrerId
+          changeStudentReferrer(this.referrerForm.studentId, referrerId).then(() => {
             this.$modal.msgSuccess('修改成功')
             this.referrerOpen = false
             this.getList()

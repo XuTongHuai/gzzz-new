@@ -351,6 +351,22 @@ class AdmStudentServiceImplTest
         verify(admStudentMapper, never()).updateStudentLoginStatus(any(), any(), any());
     }
 
+    @Test
+    void changeReferrerAllowsClearingReferrer()
+    {
+        AdmStudent student = new AdmStudent();
+        student.setStudentId(100L);
+        student.setReferrerId(200L);
+        when(admStudentMapper.selectAdmStudentByStudentId(100L)).thenReturn(student);
+        when(admStudentMapper.updateStudentReferrer(100L, null, "admin")).thenReturn(1);
+
+        int rows = service.changeReferrer(100L, null, "admin");
+
+        assertEquals(1, rows);
+        verify(admReferrerMapper, never()).selectAdmReferrerByReferrerId(any());
+        verify(admStudentMapper).updateStudentReferrer(100L, null, "admin");
+    }
+
     private StudentRegisterBo validRegisterBo()
     {
         StudentRegisterBo bo = new StudentRegisterBo();

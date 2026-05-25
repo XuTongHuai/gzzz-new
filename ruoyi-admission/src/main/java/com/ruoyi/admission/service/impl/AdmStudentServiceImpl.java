@@ -236,6 +236,10 @@ public class AdmStudentServiceImpl implements IAdmStudentService
     public int changeReferrer(Long studentId, Long referrerId, String username)
     {
         AdmStudent student = requireStudent(studentId);
+        if (referrerId == null)
+        {
+            return admStudentMapper.updateStudentReferrer(student.getStudentId(), null, username);
+        }
         AdmReferrer referrer = admReferrerMapper.selectAdmReferrerByReferrerId(referrerId);
         if (referrer == null || "1".equals(referrer.getStatus()))
         {

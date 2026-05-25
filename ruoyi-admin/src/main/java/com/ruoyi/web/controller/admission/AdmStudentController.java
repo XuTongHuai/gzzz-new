@@ -90,4 +90,13 @@ public class AdmStudentController extends BaseController
     {
         return toAjax(admStudentService.changeReferrer(studentId, referrerId, getUsername()));
     }
+
+    @PreAuthorize("@ss.hasPermi('admission:student:edit')")
+    @Log(title = "Admission student management", businessType = BusinessType.UPDATE)
+    @PutMapping("/{studentId}/referrer")
+    public AjaxResult changeReferrer(@PathVariable Long studentId, @RequestBody(required = false) Map<String, Long> referrerForm)
+    {
+        Long referrerId = referrerForm == null ? null : referrerForm.get("referrerId");
+        return toAjax(admStudentService.changeReferrer(studentId, referrerId, getUsername()));
+    }
 }

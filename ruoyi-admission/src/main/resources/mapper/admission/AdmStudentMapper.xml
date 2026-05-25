@@ -141,7 +141,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 
     <update id="updateStudentReferrer">
         update adm_student
-        set referrer_id = #{referrerId},
+        set referrer_id = #{referrerId,jdbcType=BIGINT},
             update_by = #{updateBy},
             update_time = sysdate()
         where student_id = #{studentId}

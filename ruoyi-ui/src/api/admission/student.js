@@ -40,8 +40,9 @@ export function changeStudentLoginStatus(studentId, loginStatus) {
 
 export function changeStudentReferrer(studentId, referrerId) {
   return request({
-    url: '/admission/student/' + studentId + '/referrer/' + referrerId,
-    method: 'put'
+    url: '/admission/student/' + studentId + '/referrer',
+    method: 'put',
+    data: { referrerId: referrerId }
   })
 }
 
