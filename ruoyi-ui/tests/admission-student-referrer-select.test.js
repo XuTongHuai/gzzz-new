@@ -33,6 +33,21 @@ assert(
 )
 
 assert(
+  source.includes('label="不关联介绍人"'),
+  'referrer select should include an explicit empty option'
+)
+
+assert(
+  source.includes(':value="unboundReferrerValue"'),
+  'empty referrer option should use the unbound referrer sentinel value'
+)
+
+assert(
+  source.includes('normalizeReferrerId'),
+  'student view should normalize the empty referrer option to null before submit'
+)
+
+assert(
   source.includes("import { listReferrer } from '@/api/admission/referrer'"),
   'student view should import listReferrer to load referrer options'
 )

@@ -125,6 +125,7 @@
             :loading="referrerLoading"
             style="width: 100%"
           >
+            <el-option label="不关联介绍人" :value="unboundReferrerValue" />
             <el-option
               v-for="referrer in referrerOptions"
               :key="referrer.referrerId"
@@ -175,6 +176,7 @@ export default {
       studentList: [],
       referrerLoading: false,
       referrerOptions: [],
+      unboundReferrerValue: '',
       title: '',
       open: false,
       referrerOpen: false,
@@ -224,6 +226,9 @@ export default {
       const phoneText = referrer.phone ? ` / ${referrer.phone}` : ''
       const statusText = referrer.status === '1' ? '（已停用）' : ''
       return `${referrer.referrerName || '-'}${phoneText} / ID: ${referrer.referrerId}${statusText}`
+    },
+    normalizeReferrerId(referrerId) {
+      return referrerId === undefined || referrerId === this.unboundReferrerValue ? null : referrerId
     },
     cancel() {
       this.open = false
@@ -283,7 +288,7 @@ export default {
       this.referrerForm = {
         studentId: row.studentId,
         studentName: row.studentName,
-        referrerId: row.referrerId
+        referrerId: row.referrerId == null ? this.unboundReferrerValue : row.referrerId
       }
       this.referrerOpen = true
     },
@@ -295,16 +300,14 @@ export default {
       this.referrerForm = {
         studentId: undefined,
         studentName: undefined,
-        referrerId: undefined
+        referrerId: this.unboundReferrerValue
       }
       this.resetForm('referrerForm')
     },
     submitReferrer() {
       this.$refs['referrerForm'].validate(valid => {
         if (valid) {
-          const referrerId = this.referrerForm.referrerId === undefined || this.referrerForm.referrerId === ''
-            ? null
-            : this.referrerForm.referrerId
+          const referrerId = this.normalizeReferrerId(this.referrerForm.referrerId)
           changeStudentReferrer(this.referrerForm.studentId, referrerId).then(() => {
             this.$modal.msgSuccess('修改成功')
             this.referrerOpen = false
