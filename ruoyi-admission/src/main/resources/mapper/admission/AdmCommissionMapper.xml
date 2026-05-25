@@ -8,8 +8,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <id     property="commissionId"     column="commission_id"     />
         <result property="leadId"           column="lead_id"           />
         <result property="studentId"        column="student_id"        />
+        <result property="studentName"      column="student_name"      />
         <result property="referrerId"       column="referrer_id"       />
+        <result property="referrerName"     column="referrer_name"     />
         <result property="schoolId"         column="school_id"         />
+        <result property="schoolName"       column="school_name"       />
         <result property="commissionAmount" column="commission_amount" />
         <result property="commissionStatus" column="commission_status" />
         <result property="generateTime"     column="generate_time"     />
@@ -23,32 +26,36 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectAdmCommissionVo">
-        select commission_id, lead_id, student_id, referrer_id, school_id, commission_amount,
-               commission_status, generate_time, settle_time, settle_remark,
-               create_by, create_time, update_by, update_time, remark
-        from adm_commission
+        select c.commission_id, c.lead_id, c.student_id, st.student_name, c.referrer_id, r.referrer_name,
+               c.school_id, sc.school_name, c.commission_amount, c.commission_status,
+               c.generate_time, c.settle_time, c.settle_remark,
+               c.create_by, c.create_time, c.update_by, c.update_time, c.remark
+        from adm_commission c
+        left join adm_student st on st.student_id = c.student_id
+        left join adm_referrer r on r.referrer_id = c.referrer_id
+        left join adm_school sc on sc.school_id = c.school_id
     </sql>
 
     <select id="selectAdmCommissionList" parameterType="AdmCommission" resultMap="AdmCommissionResult">
         <include refid="selectAdmCommissionVo"/>
         <where>
-            <if test="leadId != null">AND lead_id = #{leadId}</if>
-            <if test="studentId != null">AND student_id = #{studentId}</if>
-            <if test="referrerId != null">AND referrer_id = #{referrerId}</if>
-            <if test="schoolId != null">AND school_id = #{schoolId}</if>
-            <if test="commissionStatus != null and commissionStatus != ''">AND commission_status = #{commissionStatus}</if>
+            <if test="leadId != null">AND c.lead_id = #{leadId}</if>
+            <if test="studentId != null">AND c.student_id = #{studentId}</if>
+            <if test="referrerId != null">AND c.referrer_id = #{referrerId}</if>
+            <if test="schoolId != null">AND c.school_id = #{schoolId}</if>
+            <if test="commissionStatus != null and commissionStatus != ''">AND c.commission_status = #{commissionStatus}</if>
         </where>
-        order by generate_time desc, commission_id desc
+        order by c.generate_time desc, c.commission_id desc
     </select>
 
     <select id="selectAdmCommissionByCommissionId" parameterType="Long" resultMap="AdmCommissionResult">
         <include refid="selectAdmCommissionVo"/>
-        where commission_id = #{commissionId}
+        where c.commission_id = #{commissionId}
     </select>
 
     <select id="selectAdmCommissionByLeadId" parameterType="Long" resultMap="AdmCommissionResult">
         <include refid="selectAdmCommissionVo"/>
-        where lead_id = #{leadId}
+        where c.lead_id = #{leadId}
         limit 1
     </select>
 

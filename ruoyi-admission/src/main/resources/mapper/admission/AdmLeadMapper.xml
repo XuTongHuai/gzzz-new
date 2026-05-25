@@ -7,8 +7,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <resultMap type="AdmLead" id="AdmLeadResult">
         <id     property="leadId"      column="lead_id"      />
         <result property="studentId"   column="student_id"   />
+        <result property="studentName" column="student_name" />
         <result property="referrerId"  column="referrer_id"  />
+        <result property="referrerName" column="referrer_name" />
         <result property="schoolId"    column="school_id"    />
+        <result property="schoolName"  column="school_name"  />
         <result property="leadStatus"  column="lead_status"  />
         <result property="applyTime"   column="apply_time"   />
         <result property="pushTime"    column="push_time"    />
@@ -21,32 +24,36 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectAdmLeadVo">
-        select lead_id, student_id, referrer_id, school_id, lead_status, apply_time, push_time,
-               enroll_time, create_by, create_time, update_by, update_time, remark
-        from adm_lead
+        select l.lead_id, l.student_id, st.student_name, l.referrer_id, r.referrer_name, l.school_id, sc.school_name,
+               l.lead_status, l.apply_time, l.push_time, l.enroll_time,
+               l.create_by, l.create_time, l.update_by, l.update_time, l.remark
+        from adm_lead l
+        left join adm_student st on st.student_id = l.student_id
+        left join adm_referrer r on r.referrer_id = l.referrer_id
+        left join adm_school sc on sc.school_id = l.school_id
     </sql>
 
     <select id="selectAdmLeadList" parameterType="AdmLead" resultMap="AdmLeadResult">
         <include refid="selectAdmLeadVo"/>
         <where>
-            <if test="studentId != null">AND student_id = #{studentId}</if>
-            <if test="referrerId != null">AND referrer_id = #{referrerId}</if>
-            <if test="schoolId != null">AND school_id = #{schoolId}</if>
-            <if test="leadStatus != null and leadStatus != ''">AND lead_status = #{leadStatus}</if>
+            <if test="studentId != null">AND l.student_id = #{studentId}</if>
+            <if test="referrerId != null">AND l.referrer_id = #{referrerId}</if>
+            <if test="schoolId != null">AND l.school_id = #{schoolId}</if>
+            <if test="leadStatus != null and leadStatus != ''">AND l.lead_status = #{leadStatus}</if>
         </where>
-        order by apply_time desc, lead_id desc
+        order by l.apply_time desc, l.lead_id desc
     </select>
 
     <select id="selectAdmLeadByLeadId" parameterType="Long" resultMap="AdmLeadResult">
         <include refid="selectAdmLeadVo"/>
-        where lead_id = #{leadId}
+        where l.lead_id = #{leadId}
     </select>
 
     <select id="selectValidAdmLeadByStudentId" parameterType="Long" resultMap="AdmLeadResult">
         <include refid="selectAdmLeadVo"/>
-        where student_id = #{studentId}
-          and lead_status in ('1', '2', '3', '4')
-        order by lead_id desc
+        where l.student_id = #{studentId}
+          and l.lead_status in ('1', '2', '3', '4')
+        order by l.lead_id desc
         limit 1
     </select>
 

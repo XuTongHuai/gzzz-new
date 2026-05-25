@@ -27,9 +27,24 @@
 
     <el-table v-loading="loading" :data="leadList">
       <el-table-column label="线索ID" align="center" prop="leadId" width="90" />
-      <el-table-column label="学生ID" align="center" prop="studentId" width="90" />
-      <el-table-column label="介绍人ID" align="center" prop="referrerId" width="100" />
-      <el-table-column label="学校ID" align="center" prop="schoolId" width="90" />
+      <el-table-column label="学生" align="center" min-width="150" show-overflow-tooltip>
+        <template slot-scope="scope">
+          <div class="relation-name">{{ scope.row.studentName || '-' }}</div>
+          <div class="relation-id">ID: {{ scope.row.studentId || '-' }}</div>
+        </template>
+      </el-table-column>
+      <el-table-column label="介绍人" align="center" min-width="150" show-overflow-tooltip>
+        <template slot-scope="scope">
+          <div class="relation-name">{{ scope.row.referrerName || '-' }}</div>
+          <div class="relation-id">ID: {{ scope.row.referrerId || '-' }}</div>
+        </template>
+      </el-table-column>
+      <el-table-column label="报名学校" align="center" min-width="180" show-overflow-tooltip>
+        <template slot-scope="scope">
+          <div class="relation-name">{{ scope.row.schoolName || '-' }}</div>
+          <div class="relation-id">ID: {{ scope.row.schoolId || '-' }}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="状态" align="center" prop="leadStatus" width="90">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.adm_lead_status" :value="scope.row.leadStatus" />
@@ -68,14 +83,14 @@
         <el-form-item label="线索ID">
           <el-input v-model="form.leadId" disabled />
         </el-form-item>
-        <el-form-item label="学生ID">
-          <el-input v-model="form.studentId" disabled />
+        <el-form-item label="学生">
+          <el-input :value="formatRelated(form.studentName, form.studentId)" disabled />
         </el-form-item>
-        <el-form-item label="介绍人ID">
-          <el-input v-model="form.referrerId" disabled />
+        <el-form-item label="介绍人">
+          <el-input :value="formatRelated(form.referrerName, form.referrerId)" disabled />
         </el-form-item>
-        <el-form-item label="学校ID">
-          <el-input v-model="form.schoolId" disabled />
+        <el-form-item label="报名学校">
+          <el-input :value="formatRelated(form.schoolName, form.schoolId)" disabled />
         </el-form-item>
         <el-form-item label="状态">
           <dict-tag :options="dict.type.adm_lead_status" :value="form.leadStatus" />
@@ -143,6 +158,15 @@ export default {
       this.resetForm('queryForm')
       this.handleQuery()
     },
+    formatRelated(name, id) {
+      if (name && id) {
+        return `${name} / ID: ${id}`
+      }
+      if (name) {
+        return name
+      }
+      return id ? `ID: ${id}` : '-'
+    },
     handleView(row) {
       getLead(row.leadId).then(response => {
         this.form = response.data
@@ -184,3 +208,17 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.relation-name {
+  line-height: 20px;
+  color: #303133;
+}
+
+.relation-id {
+  margin-top: 2px;
+  line-height: 18px;
+  color: #909399;
+  font-size: 12px;
+}
+</style>

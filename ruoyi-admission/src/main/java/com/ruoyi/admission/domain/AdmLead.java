@@ -21,13 +21,25 @@ public class AdmLead extends BaseEntity
     @Excel(name = "学生ID")
     private Long studentId;
 
+    /** 学生姓名 */
+    @Excel(name = "学生姓名")
+    private String studentName;
+
     /** 介绍人ID */
     @Excel(name = "介绍人ID")
     private Long referrerId;
 
+    /** 介绍人名称 */
+    @Excel(name = "介绍人名称")
+    private String referrerName;
+
     /** 报名学校ID */
     @Excel(name = "报名学校ID")
     private Long schoolId;
+
+    /** 学校名称 */
+    @Excel(name = "学校名称")
+    private String schoolName;
 
     /** 线索状态（1已报名 2已推送 3已入学 4已结算 9无效） */
     @Excel(name = "线索状态", readConverterExp = "1=已报名,2=已推送,3=已入学,4=已结算,9=无效")
@@ -68,6 +80,16 @@ public class AdmLead extends BaseEntity
         this.studentId = studentId;
     }
 
+    public String getStudentName()
+    {
+        return studentName;
+    }
+
+    public void setStudentName(String studentName)
+    {
+        this.studentName = studentName;
+    }
+
     public Long getReferrerId()
     {
         return referrerId;
@@ -78,6 +100,16 @@ public class AdmLead extends BaseEntity
         this.referrerId = referrerId;
     }
 
+    public String getReferrerName()
+    {
+        return referrerName;
+    }
+
+    public void setReferrerName(String referrerName)
+    {
+        this.referrerName = referrerName;
+    }
+
     public Long getSchoolId()
     {
         return schoolId;
@@ -86,6 +118,16 @@ public class AdmLead extends BaseEntity
     public void setSchoolId(Long schoolId)
     {
         this.schoolId = schoolId;
+    }
+
+    public String getSchoolName()
+    {
+        return schoolName;
+    }
+
+    public void setSchoolName(String schoolName)
+    {
+        this.schoolName = schoolName;
     }
 
     public String getLeadStatus()
@@ -133,8 +175,11 @@ public class AdmLead extends BaseEntity
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("leadId", getLeadId())
             .append("studentId", getStudentId())
+            .append("studentName", getStudentName())
             .append("referrerId", getReferrerId())
+            .append("referrerName", getReferrerName())
             .append("schoolId", getSchoolId())
+            .append("schoolName", getSchoolName())
             .append("leadStatus", getLeadStatus())
             .append("applyTime", getApplyTime())
             .append("pushTime", getPushTime())

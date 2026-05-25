@@ -36,7 +36,12 @@
       <el-table-column label="分数" align="center" prop="examScore" width="80" />
       <el-table-column label="区县" align="center" prop="district" width="100" />
       <el-table-column label="毕业学校" align="center" prop="graduateSchool" min-width="140" show-overflow-tooltip />
-      <el-table-column label="介绍人ID" align="center" prop="referrerId" width="100" />
+      <el-table-column label="介绍人" align="center" min-width="150" show-overflow-tooltip>
+        <template slot-scope="scope">
+          <div class="relation-name">{{ scope.row.referrerName || '-' }}</div>
+          <div class="relation-id">ID: {{ scope.row.referrerId || '-' }}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="状态" align="center" prop="studentStatus" width="90">
         <template slot-scope="scope">
           <dict-tag :options="dict.type.adm_student_status" :value="scope.row.studentStatus" />
@@ -318,3 +323,17 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.relation-name {
+  line-height: 20px;
+  color: #303133;
+}
+
+.relation-id {
+  margin-top: 2px;
+  line-height: 18px;
+  color: #909399;
+  font-size: 12px;
+}
+</style>

@@ -50,6 +50,10 @@ public class AdmStudent extends BaseEntity
     @Excel(name = "绑定介绍人ID")
     private Long referrerId;
 
+    /** 介绍人名称 */
+    @Excel(name = "介绍人名称")
+    private String referrerName;
+
     /** 学生状态（0未报名 1已报名 2已入学 9无效） */
     @Excel(name = "学生状态", readConverterExp = "0=未报名,1=已报名,2=已入学,9=无效")
     private String studentStatus;
@@ -165,6 +169,16 @@ public class AdmStudent extends BaseEntity
         this.referrerId = referrerId;
     }
 
+    public String getReferrerName()
+    {
+        return referrerName;
+    }
+
+    public void setReferrerName(String referrerName)
+    {
+        this.referrerName = referrerName;
+    }
+
     public String getStudentStatus()
     {
         return studentStatus;
@@ -237,6 +251,7 @@ public class AdmStudent extends BaseEntity
             .append("graduateSchool", getGraduateSchool())
             .append("parentPhone", getParentPhone())
             .append("referrerId", getReferrerId())
+            .append("referrerName", getReferrerName())
             .append("studentStatus", getStudentStatus())
             .append("registerSource", getRegisterSource())
             .append("loginStatus", getLoginStatus())

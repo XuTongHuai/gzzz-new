@@ -14,6 +14,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="graduateSchool" column="graduate_school" />
         <result property="parentPhone"    column="parent_phone"    />
         <result property="referrerId"     column="referrer_id"     />
+        <result property="referrerName"   column="referrer_name"   />
         <result property="studentStatus"  column="student_status"  />
         <result property="registerSource" column="register_source" />
         <result property="passwordHash"   column="password_hash"   />
@@ -28,49 +29,50 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectAdmStudentVo">
-        select student_id, student_name, phone, id_card, exam_score, district, graduate_school,
-               parent_phone, referrer_id, student_status, register_source,
-               password_hash, login_status, last_login_time, pwd_update_time,
-               create_by, create_time, update_by, update_time, remark
-        from adm_student
+        select s.student_id, s.student_name, s.phone, s.id_card, s.exam_score, s.district, s.graduate_school,
+               s.parent_phone, s.referrer_id, r.referrer_name, s.student_status, s.register_source,
+               s.password_hash, s.login_status, s.last_login_time, s.pwd_update_time,
+               s.create_by, s.create_time, s.update_by, s.update_time, s.remark
+        from adm_student s
+        left join adm_referrer r on r.referrer_id = s.referrer_id
     </sql>
 
     <select id="selectAdmStudentList" parameterType="AdmStudent" resultMap="AdmStudentResult">
         <include refid="selectAdmStudentVo"/>
         <where>
             <if test="studentName != null and studentName != ''">
-                AND student_name like concat('%', #{studentName}, '%')
+                AND s.student_name like concat('%', #{studentName}, '%')
             </if>
             <if test="phone != null and phone != ''">
-                AND phone like concat('%', #{phone}, '%')
+                AND s.phone like concat('%', #{phone}, '%')
             </if>
             <if test="district != null and district != ''">
-                AND district = #{district}
+                AND s.district = #{district}
             </if>
             <if test="graduateSchool != null and graduateSchool != ''">
-                AND graduate_school like concat('%', #{graduateSchool}, '%')
+                AND s.graduate_school like concat('%', #{graduateSchool}, '%')
             </if>
             <if test="referrerId != null">
-                AND referrer_id = #{referrerId}
+                AND s.referrer_id = #{referrerId}
             </if>
             <if test="studentStatus != null and studentStatus != ''">
-                AND student_status = #{studentStatus}
+                AND s.student_status = #{studentStatus}
             </if>
             <if test="registerSource != null and registerSource != ''">
-                AND register_source = #{registerSource}
+                AND s.register_source = #{registerSource}
             </if>
         </where>
-        order by create_time desc
+        order by s.create_time desc
     </select>
 
     <select id="selectAdmStudentByStudentId" parameterType="Long" resultMap="AdmStudentResult">
         <include refid="selectAdmStudentVo"/>
-        where student_id = #{studentId}
+        where s.student_id = #{studentId}
     </select>
 
     <select id="selectAdmStudentByPhone" parameterType="String" resultMap="AdmStudentResult">
         <include refid="selectAdmStudentVo"/>
-        where phone = #{phone} limit 1
+        where s.phone = #{phone} limit 1
     </select>
 
     <insert id="insertAdmStudent" parameterType="AdmStudent" useGeneratedKeys="true" keyProperty="studentId">

@@ -7,6 +7,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <resultMap type="AdmMajor" id="AdmMajorResult">
         <id     property="majorId"        column="major_id"        />
         <result property="schoolId"       column="school_id"       />
+        <result property="schoolName"     column="school_name"     />
         <result property="majorName"      column="major_name"      />
         <result property="majorDirection" column="major_direction" />
         <result property="intro"          column="intro"           />
@@ -21,36 +22,37 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </resultMap>
 
     <sql id="selectAdmMajorVo">
-        select major_id, school_id, major_name, major_direction, intro, hot_flag, order_num,
-               status, create_by, create_time, update_by, update_time, remark
-        from adm_major
+        select m.major_id, m.school_id, s.school_name, m.major_name, m.major_direction, m.intro, m.hot_flag, m.order_num,
+               m.status, m.create_by, m.create_time, m.update_by, m.update_time, m.remark
+        from adm_major m
+        left join adm_school s on s.school_id = m.school_id
     </sql>
 
     <select id="selectAdmMajorList" parameterType="AdmMajor" resultMap="AdmMajorResult">
         <include refid="selectAdmMajorVo"/>
         <where>
             <if test="schoolId != null">
-                AND school_id = #{schoolId}
+                AND m.school_id = #{schoolId}
             </if>
             <if test="majorName != null and majorName != ''">
-                AND major_name like concat('%', #{majorName}, '%')
+                AND m.major_name like concat('%', #{majorName}, '%')
             </if>
             <if test="majorDirection != null and majorDirection != ''">
-                AND major_direction = #{majorDirection}
+                AND m.major_direction = #{majorDirection}
             </if>
             <if test="hotFlag != null and hotFlag != ''">
-                AND hot_flag = #{hotFlag}
+                AND m.hot_flag = #{hotFlag}
             </if>
             <if test="status != null and status != ''">
-                AND status = #{status}
+                AND m.status = #{status}
             </if>
         </where>
-        order by order_num asc, create_time desc
+        order by m.order_num asc, m.create_time desc
     </select>
 
     <select id="selectAdmMajorByMajorId" parameterType="Long" resultMap="AdmMajorResult">
         <include refid="selectAdmMajorVo"/>
-        where major_id = #{majorId}
+        where m.major_id = #{majorId}
     </select>
 
     <insert id="insertAdmMajor" parameterType="AdmMajor" useGeneratedKeys="true" keyProperty="majorId">

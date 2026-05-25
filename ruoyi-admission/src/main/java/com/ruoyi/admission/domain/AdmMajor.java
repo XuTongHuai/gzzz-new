@@ -19,6 +19,10 @@ public class AdmMajor extends BaseEntity
     @Excel(name = "学校ID")
     private Long schoolId;
 
+    /** 学校名称 */
+    @Excel(name = "学校名称")
+    private String schoolName;
+
     /** 专业名称 */
     @Excel(name = "专业名称")
     private String majorName;
@@ -60,6 +64,16 @@ public class AdmMajor extends BaseEntity
     public void setSchoolId(Long schoolId)
     {
         this.schoolId = schoolId;
+    }
+
+    public String getSchoolName()
+    {
+        return schoolName;
+    }
+
+    public void setSchoolName(String schoolName)
+    {
+        this.schoolName = schoolName;
     }
 
     public String getMajorName()
@@ -127,6 +141,7 @@ public class AdmMajor extends BaseEntity
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
             .append("majorId", getMajorId())
             .append("schoolId", getSchoolId())
+            .append("schoolName", getSchoolName())
             .append("majorName", getMajorName())
             .append("majorDirection", getMajorDirection())
             .append("intro", getIntro())

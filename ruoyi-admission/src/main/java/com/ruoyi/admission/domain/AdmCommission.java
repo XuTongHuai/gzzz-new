@@ -26,13 +26,25 @@ public class AdmCommission extends BaseEntity
     @Excel(name = "学生ID")
     private Long studentId;
 
+    /** 学生姓名 */
+    @Excel(name = "学生姓名")
+    private String studentName;
+
     /** 介绍人ID */
     @Excel(name = "介绍人ID")
     private Long referrerId;
 
+    /** 介绍人名称 */
+    @Excel(name = "介绍人名称")
+    private String referrerName;
+
     /** 学校ID */
     @Excel(name = "学校ID")
     private Long schoolId;
+
+    /** 学校名称 */
+    @Excel(name = "学校名称")
+    private String schoolName;
 
     /** 佣金金额 */
     @Excel(name = "佣金金额")
@@ -86,6 +98,16 @@ public class AdmCommission extends BaseEntity
         this.studentId = studentId;
     }
 
+    public String getStudentName()
+    {
+        return studentName;
+    }
+
+    public void setStudentName(String studentName)
+    {
+        this.studentName = studentName;
+    }
+
     public Long getReferrerId()
     {
         return referrerId;
@@ -96,6 +118,16 @@ public class AdmCommission extends BaseEntity
         this.referrerId = referrerId;
     }
 
+    public String getReferrerName()
+    {
+        return referrerName;
+    }
+
+    public void setReferrerName(String referrerName)
+    {
+        this.referrerName = referrerName;
+    }
+
     public Long getSchoolId()
     {
         return schoolId;
@@ -104,6 +136,16 @@ public class AdmCommission extends BaseEntity
     public void setSchoolId(Long schoolId)
     {
         this.schoolId = schoolId;
+    }
+
+    public String getSchoolName()
+    {
+        return schoolName;
+    }
+
+    public void setSchoolName(String schoolName)
+    {
+        this.schoolName = schoolName;
     }
 
     public BigDecimal getCommissionAmount()
@@ -162,8 +204,11 @@ public class AdmCommission extends BaseEntity
             .append("commissionId", getCommissionId())
             .append("leadId", getLeadId())
             .append("studentId", getStudentId())
+            .append("studentName", getStudentName())
             .append("referrerId", getReferrerId())
+            .append("referrerName", getReferrerName())
             .append("schoolId", getSchoolId())
+            .append("schoolName", getSchoolName())
             .append("commissionAmount", getCommissionAmount())
             .append("commissionStatus", getCommissionStatus())
             .append("generateTime", getGenerateTime())

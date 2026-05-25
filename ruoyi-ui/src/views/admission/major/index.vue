@@ -37,7 +37,12 @@
     <el-table v-loading="loading" :data="majorList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="专业ID" align="center" prop="majorId" width="90" />
-      <el-table-column label="学校ID" align="center" prop="schoolId" width="90" />
+      <el-table-column label="所属学校" align="center" min-width="180" show-overflow-tooltip>
+        <template slot-scope="scope">
+          <div class="relation-name">{{ scope.row.schoolName || '-' }}</div>
+          <div class="relation-id">ID: {{ scope.row.schoolId || '-' }}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="专业名称" align="center" prop="majorName" min-width="150" show-overflow-tooltip />
       <el-table-column label="方向" align="center" prop="majorDirection" min-width="120" show-overflow-tooltip />
       <el-table-column label="热门" align="center" prop="hotFlag" width="90">
@@ -226,3 +231,16 @@ export default {
 }
 </script>
 
+<style scoped>
+.relation-name {
+  line-height: 20px;
+  color: #303133;
+}
+
+.relation-id {
+  margin-top: 2px;
+  line-height: 18px;
+  color: #909399;
+  font-size: 12px;
+}
+</style>
