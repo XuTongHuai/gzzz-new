@@ -5,9 +5,9 @@
 
       <section class="student-card">
         <el-form class="student-auth-form" label-position="top">
-          <el-form-item label="推广码/推荐码">
+          <el-form-item label="推广码 / 推荐码">
             <div class="student-code-row">
-              <el-input v-model.trim="promoCode" placeholder="请输入推广码" maxlength="32" @input="handlePromoCodeChange" />
+              <el-input v-model.trim="promoCode" placeholder="请输入推荐码" maxlength="32" @input="handlePromoCodeChange" />
               <el-button :loading="queryLoading" @click="queryReferrer">查询</el-button>
             </div>
           </el-form-item>
@@ -92,11 +92,11 @@ export default {
       this.queriedCode = code
 
       if (!code) {
-        this.$message.warning('请输入推广码')
+        this.$message.warning('请输入推荐码')
         return
       }
       if (!this.isValidPromoCode(code)) {
-        this.$message.warning('推广码为 3-32 位字母、数字、下划线或中划线')
+        this.$message.warning('推荐码为 3-32 位字母、数字、下划线或中划线')
         return
       }
 
@@ -119,11 +119,11 @@ export default {
     },
     confirmBind() {
       if (!this.promoCode) {
-        this.$message.warning('请输入推广码')
+        this.$message.warning('请输入推荐码')
         return
       }
       if (!this.isValidPromoCode(this.promoCode)) {
-        this.$message.warning('推广码为 3-32 位字母、数字、下划线或中划线')
+        this.$message.warning('推荐码为 3-32 位字母、数字、下划线或中划线')
         return
       }
       if (!this.referrer || this.queriedCode !== this.promoCode) {
@@ -161,27 +161,6 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.student-auth-form {
-  ::v-deep .el-form-item {
-    margin-bottom: 16px;
-  }
-
-  ::v-deep .el-form-item__label {
-    padding-bottom: 6px;
-    color: var(--student-text);
-    font-size: 14px;
-    line-height: 1.4;
-    font-weight: 700;
-  }
-
-  ::v-deep .el-input__inner {
-    height: 44px;
-    border-color: var(--student-border);
-    border-radius: var(--student-radius);
-    font-size: 15px;
-  }
-}
-
 .student-code-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 76px;
@@ -203,7 +182,7 @@ export default {
   gap: 10px;
   margin-top: 4px;
   padding: 14px;
-  border: 1px solid rgba(56, 189, 248, 0.3);
+  border: 1px solid rgba(35, 123, 90, 0.24);
   border-radius: var(--student-radius);
   background: var(--student-surface-soft);
 

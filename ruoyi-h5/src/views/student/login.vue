@@ -1,9 +1,17 @@
 <template>
-  <div class="student-shell">
+  <div class="student-shell student-auth-shell">
     <div class="student-page">
-      <StudentAppHeader title="学生登录" subtitle="登录后继续查看招生服务" />
+      <section class="student-auth-brand">
+        <div class="student-auth-mark"><i class="el-icon-reading"></i></div>
+        <h1>赣州升学助手</h1>
+        <p>登录后继续查看学校收藏、报名进度和推荐关系。</p>
+      </section>
 
-      <section class="student-card">
+      <section class="student-card student-auth-card">
+        <div class="student-auth-tabs">
+          <button type="button" class="is-active">登录</button>
+          <button type="button" @click="goRegister">注册</button>
+        </div>
         <el-form ref="form" class="student-auth-form" :model="form" :rules="rules" label-position="top">
           <el-form-item label="手机号" prop="phone">
             <el-input
@@ -20,12 +28,12 @@
           </el-form-item>
 
           <el-button class="student-primary-button" :loading="loading" @click="submitForm">
-            登录
+            登录并继续
           </el-button>
         </el-form>
 
         <div class="student-auth-actions">
-          <button type="button" @click="goRegister">注册账号</button>
+          <button type="button" @click="goRegister">新学生注册</button>
           <button type="button" @click="goForgotPassword">忘记密码</button>
         </div>
       </section>
@@ -34,13 +42,11 @@
 </template>
 
 <script>
-import StudentAppHeader from '@/components/StudentAppHeader'
 import { loginStudent } from '@/api/studentAuth'
 import { setStudentInfo, setStudentToken } from '@/utils/auth'
 
 export default {
   name: 'StudentLogin',
-  components: { StudentAppHeader },
   data() {
     const validatePhone = (rule, value, callback) => {
       if (!value) {
@@ -165,44 +171,3 @@ export default {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.student-auth-form {
-  ::v-deep .el-form-item {
-    margin-bottom: 16px;
-  }
-
-  ::v-deep .el-form-item__label {
-    padding-bottom: 6px;
-    color: var(--student-text);
-    font-size: 14px;
-    line-height: 1.4;
-    font-weight: 700;
-  }
-
-  ::v-deep .el-input__inner {
-    height: 44px;
-    border-color: var(--student-border);
-    border-radius: var(--student-radius);
-    font-size: 15px;
-  }
-}
-
-.student-auth-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 16px;
-
-  button {
-    min-height: 36px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--student-primary);
-    font-size: 14px;
-    font-weight: 700;
-  }
-}
-</style>

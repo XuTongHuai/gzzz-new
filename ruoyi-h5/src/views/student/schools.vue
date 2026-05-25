@@ -1,22 +1,26 @@
 <template>
   <div class="student-shell has-bottom-nav">
     <div class="student-page">
-      <StudentAppHeader title="学校" subtitle="浏览学校，登录后可收藏和报名" />
+      <StudentAppHeader title="学校库" subtitle="按区县、分数、住宿筛选">
+        <template slot="right">
+          <button class="student-school-filter" type="button" aria-label="筛选">
+            <i class="el-icon-s-operation"></i>
+          </button>
+        </template>
+      </StudentAppHeader>
 
-      <section class="student-card student-school-tools">
+      <section class="student-school-tools">
         <el-input
           v-model.trim="keyword"
           clearable
           prefix-icon="el-icon-search"
-          placeholder="搜索学校名称"
+          placeholder="搜索学校或专业方向"
         />
-        <div class="student-school-tool-actions">
-          <el-button class="student-primary-button" :loading="recommendLoading" @click="loadRecommend">
-            智能推荐学校
-          </el-button>
-          <el-button class="student-secondary-button" :loading="listLoading" @click="loadSchools">
-            全部学校
-          </el-button>
+        <div class="student-school-tabs">
+          <button type="button" class="is-active" @click="loadRecommend">推荐优先</button>
+          <button type="button" @click="keyword = '章贡'">章贡区</button>
+          <button type="button" @click="keyword = '南康'">南康区</button>
+          <button type="button" @click="loadSchools">全部学校</button>
         </div>
       </section>
 
@@ -73,7 +77,18 @@ export default {
       if (!keyword) {
         return this.schools
       }
-      return this.schools.filter(school => (school.schoolName || school.name || '').indexOf(keyword) !== -1)
+      return this.schools.filter(school => {
+        const text = [
+          school.schoolName,
+          school.name,
+          school.district,
+          school.hotMajors,
+          school.summary,
+          school.intro,
+          school.introduction
+        ].filter(Boolean).join(' ')
+        return text.indexOf(keyword) !== -1
+      })
     }
   },
   created() {
@@ -170,32 +185,58 @@ export default {
 </script>
 
 <style scoped>
+.student-school-filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--student-border);
+  border-radius: var(--student-radius);
+  background: #fff;
+  color: var(--student-primary);
+}
+
 .student-school-tools {
   display: grid;
-  gap: 12px;
-}
-
-.student-school-tool-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
+  margin-bottom: 12px;
 }
 
-.student-school-tool-actions .student-primary-button,
-.student-school-tool-actions .student-secondary-button {
-  min-width: 0;
-  margin-top: 0;
-}
-
-.student-secondary-button {
-  min-height: 44px;
+.student-school-tools ::v-deep .el-input__inner {
+  height: 44px;
+  border-color: var(--student-border);
   border-radius: var(--student-radius);
-  font-weight: 700;
+}
+
+.student-school-tabs {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.student-school-tabs button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--student-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--student-text-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.student-school-tabs button.is-active {
+  border-color: rgba(35, 123, 90, 0.42);
+  background: var(--student-surface-soft);
+  color: var(--student-primary-strong);
 }
 
 .student-school-list {
   display: grid;
-  gap: 12px;
-  margin-top: 12px;
+  gap: 10px;
 }
 </style>

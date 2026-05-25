@@ -1,7 +1,7 @@
 <template>
   <div class="student-shell">
     <div class="student-page">
-      <StudentAppHeader title="报名成功" subtitle="招生老师会根据报名信息跟进联系" />
+      <StudentAppHeader title="报名成功" subtitle="招生老师会根据报名信息跟进联系" back />
 
       <section class="student-card student-success-card">
         <div class="student-success-card__mark">

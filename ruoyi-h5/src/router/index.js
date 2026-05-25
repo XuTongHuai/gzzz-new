@@ -46,6 +46,11 @@ const router = new Router({
       meta: { requiresStudentAuth: true }
     },
     {
+      path: '/student/profile/edit',
+      component: () => import('@/views/student/profileEdit'),
+      meta: { requiresStudentAuth: true }
+    },
+    {
       path: '/student/favorites',
       component: () => import('@/views/student/favorites'),
       meta: { requiresStudentAuth: true }

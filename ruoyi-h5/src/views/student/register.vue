@@ -1,9 +1,17 @@
 <template>
-  <div class="student-shell">
+  <div class="student-shell student-auth-shell">
     <div class="student-page">
-      <StudentAppHeader title="学生注册" subtitle="填写基础信息，开启招生服务" />
+      <section class="student-auth-brand">
+        <div class="student-auth-mark"><i class="el-icon-reading"></i></div>
+        <h1>创建学生账号</h1>
+        <p>填写基础资料后，系统会按分数和区县推荐更合适的学校。</p>
+      </section>
 
-      <section class="student-card">
+      <section class="student-card student-auth-card">
+        <div class="student-auth-tabs">
+          <button type="button" @click="goLogin">登录</button>
+          <button type="button" class="is-active">注册</button>
+        </div>
         <el-form ref="form" class="student-auth-form" :model="form" :rules="rules" label-position="top">
           <el-form-item label="姓名" prop="studentName">
             <el-input v-model.trim="form.studentName" placeholder="请输入学生姓名" />
@@ -49,7 +57,7 @@
             />
           </el-form-item>
 
-          <el-form-item label="推广码/推荐码" prop="promoCode">
+          <el-form-item label="推广码 / 推荐码" prop="promoCode">
             <el-input v-model.trim="form.promoCode" placeholder="可选，可填写老师提供的推荐码" />
           </el-form-item>
 
@@ -57,24 +65,17 @@
             注册并进入
           </el-button>
         </el-form>
-
-        <div class="student-auth-links">
-          <span>已有账号？</span>
-          <button type="button" @click="goLogin">去登录</button>
-        </div>
       </section>
     </div>
   </div>
 </template>
 
 <script>
-import StudentAppHeader from '@/components/StudentAppHeader'
 import { registerStudent } from '@/api/studentAuth'
 import { setStudentInfo, setStudentToken } from '@/utils/auth'
 
 export default {
   name: 'StudentRegister',
-  components: { StudentAppHeader },
   data() {
     const validatePhone = (rule, value, callback) => {
       if (!value) {
@@ -214,46 +215,3 @@ export default {
   }
 }
 </script>
-
-<style lang="scss" scoped>
-.student-auth-form {
-  ::v-deep .el-form-item {
-    margin-bottom: 16px;
-  }
-
-  ::v-deep .el-form-item__label {
-    padding-bottom: 6px;
-    color: var(--student-text);
-    font-size: 14px;
-    line-height: 1.4;
-    font-weight: 700;
-  }
-
-  ::v-deep .el-input__inner {
-    height: 44px;
-    border-color: var(--student-border);
-    border-radius: var(--student-radius);
-    font-size: 15px;
-  }
-}
-
-.student-auth-links {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 16px;
-  color: var(--student-text-muted);
-  font-size: 14px;
-
-  button {
-    min-height: 32px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--student-primary);
-    font: inherit;
-    font-weight: 700;
-  }
-}
-</style>

@@ -1,7 +1,7 @@
 <template>
   <div class="student-shell has-bottom-nav">
     <div class="student-page" v-loading="loading">
-      <StudentAppHeader title="报名进度" subtitle="查看当前报名线索和跟进状态" />
+      <StudentAppHeader title="报名进度" subtitle="查看当前报名线索和跟进状态" back />
 
       <section v-if="lead" class="student-card student-lead-card">
         <div class="student-lead-card__head">

@@ -1,9 +1,15 @@
 <template>
   <div class="student-shell student-school-detail-shell">
     <div class="student-page" v-loading="loading">
-      <StudentAppHeader title="学校详情" subtitle="了解学校信息，确认后可提交报名" back />
+      <StudentAppHeader title="学校详情" subtitle="确认后可提交报名" back>
+        <template slot="right">
+          <button class="student-detail-fav" type="button" :class="{ 'is-active': favorite }" @click="toggleFavorite">
+            <i :class="favorite ? 'el-icon-star-on' : 'el-icon-star-off'"></i>
+          </button>
+        </template>
+      </StudentAppHeader>
 
-      <section class="student-card student-school-detail">
+      <section class="student-school-detail">
         <div class="student-school-detail__cover">
           <img v-if="school.coverImage" :src="school.coverImage" :alt="schoolName">
           <span v-else>{{ schoolName }}</span>
@@ -17,15 +23,37 @@
         </div>
       </section>
 
+      <section class="student-detail-facts">
+        <div>
+          <span>招生计划</span>
+          <strong>{{ school.planCount || school.enrollPlan || '--' }}</strong>
+        </div>
+        <div>
+          <span>参考分</span>
+          <strong>{{ school.scoreMin || '不限' }}</strong>
+        </div>
+        <div>
+          <span>学费参考</span>
+          <strong>{{ formatTuition(school) }}</strong>
+        </div>
+        <div>
+          <span>招生老师</span>
+          <strong>{{ school.teacherName || school.contactTeacher || '待完善' }}</strong>
+        </div>
+      </section>
+
       <section class="student-card">
-        <h2 class="student-section-title">学校介绍</h2>
+        <h2 class="student-section-title">学校简介</h2>
         <p class="student-detail-text">
           {{ school.introduction || school.intro || school.summary || '学校介绍正在完善中，可以先提交报名，由招生老师进一步介绍。' }}
         </p>
       </section>
 
       <section class="student-card">
-        <h2 class="student-section-title">招生专业</h2>
+        <div class="student-section-head">
+          <h2 class="student-section-title">招生专业</h2>
+          <span v-if="majors.length" class="student-detail-count">{{ majors.length }} 个</span>
+        </div>
         <div v-if="majors.length === 0" class="student-detail-empty">专业信息正在完善中</div>
         <div v-for="major in majors" :key="major.majorId || major.majorName" class="student-major-item">
           <div class="student-major-item__head">
@@ -44,7 +72,7 @@
         {{ favorite ? '已收藏' : '收藏' }}
       </el-button>
       <el-button class="student-primary-button" :loading="applyLoading" @click="handleApply">
-        立即报名
+        确认报名
       </el-button>
     </div>
   </div>
@@ -169,10 +197,10 @@ export default {
     },
     lodgingText(value) {
       if (value === '1' || value === 1) {
-        return '可住校'
+        return '可住宿'
       }
       if (value === '2' || value === 2) {
-        return '不住校'
+        return '不可住宿'
       }
       return '住宿待确认'
     }
@@ -182,7 +210,29 @@ export default {
 
 <style scoped>
 .student-school-detail-shell {
-  padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  padding-bottom: calc(82px + env(safe-area-inset-bottom));
+}
+
+.student-detail-fav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--student-border);
+  border-radius: var(--student-radius);
+  background: #fff;
+  color: var(--student-subtle);
+}
+
+.student-detail-fav.is-active {
+  background: var(--student-amber-soft);
+  color: var(--student-cta);
+}
+
+.student-school-detail {
+  overflow: hidden;
+  margin-bottom: 12px;
 }
 
 .student-school-detail__cover {
@@ -190,13 +240,15 @@ export default {
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 16 / 8;
+  height: 184px;
   overflow: hidden;
   border-radius: var(--student-radius);
-  background: linear-gradient(135deg, var(--student-primary) 0%, var(--student-secondary) 100%);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.12)),
+    linear-gradient(135deg, #7fb3c8 0%, #d8e7ea 45%, #a37c54 46%, #cfab7b 100%);
   color: #fff;
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 900;
   text-align: center;
 }
 
@@ -206,35 +258,68 @@ export default {
   object-fit: cover;
 }
 
-.student-school-detail h2,
-.student-section-title {
-  margin: 14px 0 0;
+.student-school-detail h2 {
+  margin: 12px 0 0;
   color: var(--student-text);
-  font-size: 19px;
-  line-height: 1.35;
-  font-weight: 800;
-}
-
-.student-section-title {
-  margin-top: 0;
-  font-size: 17px;
+  font-size: 21px;
+  line-height: 1.28;
+  font-weight: 900;
+  letter-spacing: 0;
 }
 
 .student-school-detail__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
   margin-top: 10px;
 }
 
-.student-school-detail__meta span {
+.student-school-detail__meta span,
+.student-detail-count {
   min-height: 28px;
   padding: 5px 10px;
-  border-radius: var(--student-radius);
+  border-radius: 999px;
   background: var(--student-surface-soft);
-  color: var(--student-primary);
+  color: var(--student-primary-strong);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
+}
+
+.student-detail-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.student-detail-facts div {
+  min-height: 64px;
+  padding: 10px;
+  border: 1px solid var(--student-border);
+  border-radius: var(--student-radius);
+  background: #fff;
+}
+
+.student-detail-facts span {
+  display: block;
+  color: var(--student-subtle);
+  font-size: 11px;
+}
+
+.student-detail-facts strong {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  color: var(--student-text);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.student-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .student-detail-text,
@@ -267,21 +352,22 @@ export default {
   color: var(--student-text);
   font-size: 16px;
   line-height: 1.4;
+  font-weight: 900;
 }
 
 .student-major-item__head span {
   flex: 0 0 auto;
   padding: 4px 8px;
-  border-radius: var(--student-radius);
-  background: #fff7ed;
-  color: var(--student-accent-orange);
+  border-radius: 999px;
+  background: var(--student-amber-soft);
+  color: #8a5417;
   font-size: 12px;
   font-weight: 800;
 }
 
 .student-major-item__direction {
   margin-top: 6px;
-  color: var(--student-primary);
+  color: var(--student-primary-strong);
   font-size: 13px;
   font-weight: 800;
 }
@@ -293,9 +379,9 @@ export default {
   left: 0;
   z-index: 30;
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-columns: 104px minmax(0, 1fr);
   gap: 10px;
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--student-border);
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(12px);
@@ -305,11 +391,5 @@ export default {
 .student-detail-action-bar .student-secondary-button {
   min-width: 0;
   margin-top: 0;
-}
-
-.student-secondary-button {
-  min-height: 44px;
-  border-radius: var(--student-radius);
-  font-weight: 700;
 }
 </style>

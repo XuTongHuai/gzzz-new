@@ -1,7 +1,7 @@
 <template>
   <div class="student-shell">
     <div class="student-page">
-      <StudentAppHeader title="找回密码" subtitle="验证手机号后重置登录密码" back />
+      <StudentAppHeader title="修改密码" subtitle="验证手机号后重置登录密码" back />
 
       <section class="student-card">
         <el-form ref="form" class="student-auth-form" :model="form" :rules="rules" label-position="top">
@@ -154,27 +154,6 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.student-auth-form {
-  ::v-deep .el-form-item {
-    margin-bottom: 16px;
-  }
-
-  ::v-deep .el-form-item__label {
-    padding-bottom: 6px;
-    color: var(--student-text);
-    font-size: 14px;
-    line-height: 1.4;
-    font-weight: 700;
-  }
-
-  ::v-deep .el-input__inner {
-    height: 44px;
-    border-color: var(--student-border);
-    border-radius: var(--student-radius);
-    font-size: 15px;
-  }
-}
-
 .student-code-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 112px;
