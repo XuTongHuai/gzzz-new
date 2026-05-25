@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>H5学生端 UI 改版原型 V1</title>
+  <style>
+    :root {
+      --ink: #182332;
+      --sub: #5f6b7a;
+      --muted: #8a96a6;
+      --line: #e3e9ef;
+      --bg: #f5f7f9;
+      --paper: #ffffff;
+      --green: #237b5a;
+      --green-deep: #15543d;
+      --green-soft: #e9f5ef;
+      --blue: #2b6f9f;
+      --blue-soft: #e8f2f8;
+      --amber: #c9822b;
+      --amber-soft: #fbf1e5;
+      --red: #c94f4f;
+      --shadow: 0 12px 28px rgba(24, 35, 50, .08);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    body {
+      padding: 32px 20px 44px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .board {
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    .brief {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+
+    .brief h1 {
+      margin-bottom: 8px;
+      font-size: 30px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .brief p {
+      max-width: 760px;
+      margin-bottom: 0;
+      color: var(--sub);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .tone {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .tone span {
+      display: inline-flex;
+      min-height: 32px;
+      align-items: center;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--sub);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .screens {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(260px, 1fr));
+      gap: 18px;
+      align-items: start;
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+
+    .phone-wrap {
+      min-width: 260px;
+    }
+
+    .caption {
+      margin: 0 0 10px;
+      color: var(--sub);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .phone {
+      width: 100%;
+      min-height: 760px;
+      overflow: hidden;
+      border: 1px solid #d7e0e8;
+      border-radius: 28px;
+      background: #f7f9fa;
+      box-shadow: var(--shadow);
+    }
+
+    .screen {
+      position: relative;
+      min-height: 760px;
+      padding: 14px 14px 82px;
+      background: #f7f9fa;
+    }
+
+    .screen.has-action {
+      padding-bottom: 94px;
+    }
+
+    .topbar,
+    .row,
+    .between,
+    .nav,
+    .tabs,
+    .stats,
+    .school-line,
+    .chips,
+    .field,
+    .actionbar {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar {
+      min-height: 46px;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      min-width: 0;
+    }
+
+    .brand strong,
+    .title strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .brand strong {
+      font-size: 18px;
+      line-height: 1.25;
+    }
+
+    .brand span,
+    .title span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .avatar,
+    .back,
+    .icon-btn,
+    .heart,
+    .nav button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      border: 0;
+      background: transparent;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #1f5f49;
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .back,
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 12px;
+      padding: 16px;
+      border-radius: var(--radius);
+      background: #173f34;
+      color: #fff;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -38px;
+      top: -46px;
+      width: 124px;
+      height: 124px;
+      border: 18px solid rgba(255, 255, 255, .1);
+      border-radius: 50%;
+    }
+
+    .hero-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-card h2 {
+      margin-bottom: 8px;
+      font-size: 21px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .hero-card p {
+      max-width: 270px;
+      margin-bottom: 13px;
+      color: rgba(255, 255, 255, .78);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .stats {
+      gap: 8px;
+    }
+
+    .stat {
+      flex: 1;
+      min-width: 0;
+      padding: 10px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .12);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      color: rgba(255, 255, 255, .72);
+      font-size: 11px;
+    }
+
+    .section {
+      margin-top: 12px;
+    }
+
+    .between {
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .between h2 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    .link {
+      border: 0;
+      background: transparent;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .status-card,
+    .school-card,
+    .plain-card,
+    .auth-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: 0 8px 18px rgba(24, 35, 50, .05);
+    }
+
+    .status-card {
+      padding: 13px;
+    }
+
+    .status-card + .status-card {
+      margin-top: 10px;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .status-card h3,
+    .plain-card h3,
+    .auth-card h2 {
+      margin: 5px 0 0;
+      font-size: 16px;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    .status-card p,
+    .plain-card p,
+    .auth-card p {
+      margin: 7px 0 0;
+      color: var(--sub);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .badge,
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge {
+      background: var(--green-soft);
+      color: var(--green-deep);
+    }
+
+    .badge.warn {
+      background: var(--amber-soft);
+      color: #8a5417;
+    }
+
+    .badge.blue {
+      background: var(--blue-soft);
+      color: #1f5b84;
+    }
+
+    .progress {
+      height: 7px;
+      overflow: hidden;
+      margin-top: 9px;
+      border-radius: 999px;
+      background: #edf1f5;
+    }
+
+    .progress i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--green);
+    }
+
+    .quick {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .quick button {
+      min-width: 0;
+      min-height: 66px;
+      padding: 8px 4px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .quick svg {
+      display: block;
+      margin: 0 auto 5px;
+      color: var(--green);
+    }
+
+    .quick span,
+    .nav span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .quick span {
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .search {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search .box,
+    .field {
+      min-width: 0;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .search .box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .filter {
+      min-width: 44px;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--green);
+    }
+
+    .tabs,
+    .chips {
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs {
+      margin-bottom: 12px;
+    }
+
+    .tab,
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--sub);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tab {
+      min-height: 34px;
+      padding: 0 12px;
+    }
+
+    .tab.active,
+    .chip.active {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green-deep);
+    }
+
+    .chip {
+      min-height: 30px;
+      padding: 0 10px;
+    }
+
+    .school-card {
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .school-line {
+      gap: 10px;
+      padding: 10px;
+      align-items: flex-start;
+    }
+
+    .cover,
+    .cover-wide {
+      flex: 0 0 auto;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: #d7e3e9;
+    }
+
+    .cover {
+      width: 86px;
+      height: 92px;
+    }
+
+    .campus-a {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.12)),
+        linear-gradient(135deg, #7fb3c8 0%, #d8e7ea 45%, #a37c54 46%, #cfab7b 100%);
+    }
+
+    .campus-b {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.12), rgba(0,0,0,.1)),
+        linear-gradient(135deg, #9bbd94 0%, #dce9d2 44%, #876a58 45%, #c8a486 100%);
+    }
+
+    .campus-c {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.12), rgba(0,0,0,.08)),
+        linear-gradient(135deg, #9ea7bd 0%, #e1e4ee 42%, #516576 43%, #9baec0 100%);
+    }
+
+    .school-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .school-info h3 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    .school-info p {
+      margin: 5px 0 0;
+      color: var(--sub);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      min-height: 24px;
+      padding: 0 8px;
+      background: #f3f6f8;
+      color: var(--sub);
+    }
+
+    .pill.green {
+      background: var(--green-soft);
+      color: var(--green-deep);
+    }
+
+    .pill.amber {
+      background: var(--amber-soft);
+      color: #8a5417;
+    }
+
+    .heart {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--red);
+    }
+
+    .match {
+      padding: 0 10px 10px 106px;
+      color: var(--green-deep);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .cover-wide {
+      width: 100%;
+      height: 184px;
+      margin: -14px -14px 12px;
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+
+    .detail-head {
+      margin-bottom: 12px;
+    }
+
+    .detail-head h2 {
+      margin: 0 0 9px;
+      font-size: 21px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .fact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .fact {
+      min-height: 64px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .fact span,
+    .field span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .fact strong,
+    .field strong {
+      display: block;
+      margin-top: 5px;
+      overflow: hidden;
+      font-size: 14px;
+      line-height: 1.25;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .plain-card {
+      padding: 13px;
+      margin-top: 10px;
+    }
+
+    .major {
+      padding: 11px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .major:first-of-type {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .major strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .major span {
+      display: block;
+      margin-top: 4px;
+      color: var(--sub);
+      font-size: 12px;
+    }
+
+    .auth-screen {
+      background:
+        linear-gradient(180deg, #f4f7f5 0%, #f7f9fa 42%),
+        #f7f9fa;
+    }
+
+    .auth-brand {
+      padding: 24px 3px 14px;
+    }
+
+    .auth-brand h2 {
+      margin: 10px 0 7px;
+      font-size: 24px;
+      line-height: 1.25;
+    }
+
+    .auth-brand p {
+      margin-bottom: 0;
+      color: var(--sub);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: #173f34;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-card {
+      padding: 15px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding: 4px;
+      margin-bottom: 14px;
+      border-radius: var(--radius);
+      background: #eef2f4;
+    }
+
+    .auth-tabs button {
+      min-height: 36px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--sub);
+      font-weight: 800;
+    }
+
+    .auth-tabs button.active {
+      background: #fff;
+      color: var(--green-deep);
+      box-shadow: 0 4px 12px rgba(24, 35, 50, .08);
+    }
+
+    .field {
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      margin-top: 10px;
+    }
+
+    .field input,
+    .field select {
+      min-width: 0;
+      flex: 1;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .primary,
+    .secondary {
+      min-height: 46px;
+      border-radius: var(--radius);
+      font-weight: 900;
+    }
+
+    .primary {
+      width: 100%;
+      border: 0;
+      background: var(--green);
+      color: #fff;
+    }
+
+    .secondary {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--green-deep);
+    }
+
+    .auth-links {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 13px;
+    }
+
+    .auth-links button {
+      border: 0;
+      background: transparent;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .profile-head {
+      padding: 15px;
+      border-radius: var(--radius);
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+
+    .profile-main {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .profile-main .avatar {
+      width: 48px;
+      height: 48px;
+      background: #2b6f9f;
+    }
+
+    .profile-main h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .profile-main p {
+      margin: 4px 0 0;
+      color: var(--sub);
+      font-size: 12px;
+    }
+
+    .list {
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .list-row {
+      display: flex;
+      min-height: 50px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 13px;
+      border-top: 1px solid var(--line);
+    }
+
+    .list-row:first-child {
+      border-top: 0;
+    }
+
+    .list-row span {
+      color: var(--sub);
+      font-size: 13px;
+    }
+
+    .list-row strong {
+      font-size: 13px;
+    }
+
+    .nav {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 3;
+      height: 70px;
+      padding: 7px 10px 9px;
+      border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, .96);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav button {
+      min-width: 0;
+      flex: 1;
+      height: 54px;
+      flex-direction: column;
+      gap: 4px;
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    .nav button.active {
+      background: var(--green-soft);
+      color: var(--green-deep);
+      font-weight: 900;
+    }
+
+    .nav svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .nav span {
+      max-width: 100%;
+      font-size: 11px;
+    }
+
+    .actionbar {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 4;
+      gap: 9px;
+      padding: 10px 14px 14px;
+      border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, .96);
+      backdrop-filter: blur(12px);
+    }
+
+    .actionbar .secondary {
+      width: 96px;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 20px 12px 34px;
+      }
+
+      .brief {
+        grid-template-columns: 1fr;
+      }
+
+      .tone {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></symbol>
+    <symbol id="i-school" viewBox="0 0 24 24"><path d="M4 10 12 6l8 4-8 4-8-4Z"/><path d="M6 12v5c1.7 1.3 3.7 2 6 2s4.3-.7 6-2v-5"/><path d="M20 10v6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.5 8.8c0 5.2-8.5 10.2-8.5 10.2S3.5 14 3.5 8.8A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 8.5 1.6Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3V4Z"/><path d="M5 20a3 3 0 0 1 3-3h11"/></symbol>
+  </svg>
+
+  <main class="board">
+    <header class="brief">
+      <div>
+        <h1>H5学生端 UI 改版原型 V1</h1>
+        <p>方向改为真实教育服务类移动 APP：更像学生和家长会长期使用的升学助手，减少夸张渐变、悬浮大卡片和通用 AI 感装饰，重点突出报名进度、学校筛选、资料完善和推荐人绑定。</p>
+      </div>
+      <div class="tone">
+        <span>克制可信</span>
+        <span>信息清晰</span>
+        <span>移动端优先</span>
+        <span>可直接落到 Vue2 + Element UI</span>
+      </div>
+    </header>
+
+    <section class="screens">
+      <div class="phone-wrap">
+        <p class="caption">1. 登录 / 注册入口</p>
+        <div class="phone">
+          <div class="screen auth-screen">
+            <div class="auth-brand">
+              <span class="mark"><svg class="icon"><use href="#i-book"/></svg></span>
+              <h2>赣州升学助手</h2>
+              <p>用手机号登录后，可收藏学校、查看报名进度，并保留推荐关系。</p>
+            </div>
+            <section class="auth-card">
+              <div class="auth-tabs">
+                <button class="active">登录</button>
+                <button>注册</button>
+              </div>
+              <div class="field">
+                <span>手机号</span>
+                <input value="13900009001" aria-label="手机号">
+              </div>
+              <div class="field">
+                <span>密码</span>
+                <input value="******" aria-label="密码">
+              </div>
+              <div class="field">
+                <span>推荐码</span>
+                <input value="GZTEST001" aria-label="推荐码">
+              </div>
+              <button class="primary" style="margin-top:14px">登录并继续</button>
+              <div class="auth-links">
+                <button>新学生注册</button>
+                <button>忘记密码</button>
+              </div>
+            </section>
+            <section class="plain-card">
+              <span class="badge blue">来自张老师的推荐链接</span>
+              <p>注册成功后会自动锁定推荐关系，后续如需调整由后台管理员处理。</p>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone-wrap">
+        <p class="caption">2. 学生首页</p>
+        <div class="phone">
+          <div class="screen">
+            <header class="topbar">
+              <div class="brand">
+                <strong>赣州升学助手</strong>
+                <span>章贡区 · 今日更新 12 所学校</span>
+              </div>
+              <span class="avatar">陈</span>
+            </header>
+
+            <section class="hero-card">
+              <h2>陈同学，先把选校方向定下来</h2>
+              <p>你当前 365 分，系统已按区县、分数和住宿偏好整理出可重点关注的学校。</p>
+              <div class="stats">
+                <div class="stat"><strong>365</strong><span>中考分数</span></div>
+                <div class="stat"><strong>80%</strong><span>资料完整</span></div>
+                <div class="stat"><strong>3</strong><span>推荐学校</span></div>
+              </div>
+            </section>
+
+            <section class="status-card">
+              <div class="between">
+                <div>
+                  <span class="label">报名状态</span>
+                  <h3>暂未报名</h3>
+                </div>
+                <span class="badge warn">待选择学校</span>
+              </div>
+              <p>选择学校并确认报名后，将生成报名线索，后续由招生老师跟进。</p>
+            </section>
+
+            <section class="status-card">
+              <div class="between">
+                <div>
+                  <span class="label">推荐关系</span>
+                  <h3>已绑定 张老师</h3>
+                </div>
+                <span class="badge">已锁定</span>
+              </div>
+              <div class="progress"><i style="width:80%"></i></div>
+            </section>
+
+            <div class="quick">
+              <button><svg class="icon"><use href="#i-user"/></svg><span>完善资料</span></button>
+              <button><svg class="icon"><use href="#i-doc"/></svg><span>报名进度</span></button>
+              <button><svg class="icon"><use href="#i-star"/></svg><span>我的收藏</span></button>
+              <button><svg class="icon"><use href="#i-school"/></svg><span>学校库</span></button>
+            </div>
+
+            <section class="section">
+              <div class="between">
+                <h2>适合你的学校</h2>
+                <button class="link">全部学校</button>
+              </div>
+              <article class="school-card">
+                <div class="school-line">
+                  <div class="cover campus-a"></div>
+                  <div class="school-info">
+                    <h3>赣州应用技术职业学校</h3>
+                    <p>章贡区 · 新能源汽车、计算机应用</p>
+                    <div class="meta">
+                      <span class="pill green">可住宿</span>
+                      <span class="pill">参考 380 分</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </section>
+
+            <nav class="nav">
+              <button class="active"><svg class="icon"><use href="#i-home"/></svg><span>首页</span></button>
+              <button><svg class="icon"><use href="#i-school"/></svg><span>学校</span></button>
+              <button><svg class="icon"><use href="#i-star"/></svg><span>收藏</span></button>
+              <button><svg class="icon"><use href="#i-user"/></svg><span>我的</span></button>
+            </nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone-wrap">
+        <p class="caption">3. 学校列表 / 筛选</p>
+        <div class="phone">
+          <div class="screen">
+            <header class="topbar">
+              <div class="brand">
+                <strong>学校库</strong>
+                <span>按区县、分数、住宿筛选</span>
+              </div>
+              <button class="icon-btn"><svg class="icon"><use href="#i-filter"/></svg></button>
+            </header>
+
+            <div class="search">
+              <div class="box"><svg class="icon"><use href="#i-search"/></svg><span>搜索学校或专业方向</span></div>
+              <button class="filter"><svg class="icon"><use href="#i-filter"/></svg></button>
+            </div>
+
+            <div class="tabs">
+              <button class="tab active">推荐优先</button>
+              <button class="tab">章贡区</button>
+              <button class="tab">可住宿</button>
+              <button class="tab">300-420分</button>
+            </div>
+
+            <article class="school-card">
+              <div class="school-line">
+                <div class="cover campus-a"></div>
+                <div class="school-info">
+                  <h3>赣州应用技术职业学校</h3>
+                  <p>章贡区 · 招生计划 320</p>
+                  <div class="meta">
+                    <span class="pill green">可住宿</span>
+                    <span class="pill amber">佣金 3000</span>
+                  </div>
+                </div>
+                <button class="heart"><svg class="icon"><use href="#i-heart"/></svg></button>
+              </div>
+              <div class="match">匹配理由：分数接近，热门专业符合意向</div>
+            </article>
+
+            <article class="school-card">
+              <div class="school-line">
+                <div class="cover campus-b"></div>
+                <div class="school-info">
+                  <h3>赣州现代职业技术学校</h3>
+                  <p>南康区 · 电子商务、护理</p>
+                  <div class="meta">
+                    <span class="pill green">可住宿</span>
+                    <span class="pill">参考 330 分</span>
+                  </div>
+                </div>
+                <button class="heart"><svg class="icon"><use href="#i-heart"/></svg></button>
+              </div>
+              <div class="match">匹配理由：分数空间较稳，住宿条件明确</div>
+            </article>
+
+            <article class="school-card">
+              <div class="school-line">
+                <div class="cover campus-c"></div>
+                <div class="school-info">
+                  <h3>赣州智能制造职业学校</h3>
+                  <p>赣县区 · 智能制造、数控技术</p>
+                  <div class="meta">
+                    <span class="pill">参考 420 分</span>
+                    <span class="pill">热门专业多</span>
+                  </div>
+                </div>
+                <button class="heart"><svg class="icon"><use href="#i-heart"/></svg></button>
+              </div>
+            </article>
+
+            <nav class="nav">
+              <button><svg class="icon"><use href="#i-home"/></svg><span>首页</span></button>
+              <button class="active"><svg class="icon"><use href="#i-school"/></svg><span>学校</span></button>
+              <button><svg class="icon"><use href="#i-star"/></svg><span>收藏</span></button>
+              <button><svg class="icon"><use href="#i-user"/></svg><span>我的</span></button>
+            </nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone-wrap">
+        <p class="caption">4. 学校详情 / 报名</p>
+        <div class="phone">
+          <div class="screen has-action">
+            <header class="topbar">
+              <button class="back"><svg class="icon"><use href="#i-arrow"/></svg></button>
+              <div class="title">
+                <strong>学校详情</strong>
+                <span>确认后可提交报名</span>
+              </div>
+              <button class="icon-btn"><svg class="icon"><use href="#i-heart"/></svg></button>
+            </header>
+
+            <div class="cover-wide campus-a"></div>
+            <div class="detail-head">
+              <h2>赣州应用技术职业学校</h2>
+              <div class="chips">
+                <span class="chip active">章贡区</span>
+                <span class="chip">可住宿</span>
+                <span class="chip">新能源热门</span>
+              </div>
+            </div>
+
+            <div class="fact-grid">
+              <div class="fact"><span>参考分</span><strong>380 分</strong></div>
+              <div class="fact"><span>招生计划</span><strong>320 人</strong></div>
+              <div class="fact"><span>学费参考</span><strong>3600-5200</strong></div>
+              <div class="fact"><span>招生老师</span><strong>刘老师</strong></div>
+            </div>
+
+            <section class="plain-card">
+              <h3>学校简介</h3>
+              <p>学校位于章贡区，主打新能源汽车、计算机应用、电子商务等专业方向，适合希望尽快明确就业技能方向的学生。</p>
+            </section>
+
+            <section class="plain-card">
+              <div class="between"><h3>招生专业</h3><span class="badge blue">3 个热门</span></div>
+              <div class="major"><strong>新能源汽车运用与维修</strong><span>车辆检测、维护、基础电控与售后服务</span></div>
+              <div class="major"><strong>计算机应用</strong><span>办公软件、基础编程、网络维护</span></div>
+              <div class="major"><strong>电子商务</strong><span>网店运营、短视频营销、客服管理</span></div>
+            </section>
+
+            <div class="actionbar">
+              <button class="secondary">收藏</button>
+              <button class="primary">确认报名</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone-wrap">
+        <p class="caption">5. 我的资料 / 绑定状态</p>
+        <div class="phone">
+          <div class="screen">
+            <header class="topbar">
+              <div class="brand">
+                <strong>我的</strong>
+                <span>资料、报名、账号安全</span>
+              </div>
+              <button class="icon-btn"><svg class="icon"><use href="#i-user"/></svg></button>
+            </header>
+
+            <section class="profile-head">
+              <div class="profile-main">
+                <span class="avatar">陈</span>
+                <div>
+                  <h2>测试学生-未报名</h2>
+                  <p>139****9001 · 章贡区</p>
+                </div>
+              </div>
+              <div class="progress"><i style="width:80%"></i></div>
+            </section>
+
+            <section class="status-card">
+              <div class="between">
+                <div>
+                  <span class="label">推荐人</span>
+                  <h3>张老师</h3>
+                </div>
+                <span class="badge">已绑定</span>
+              </div>
+              <p>推荐关系已锁定，学生端不提供自行改绑入口。</p>
+            </section>
+
+            <section class="status-card">
+              <div class="between">
+                <div>
+                  <span class="label">报名线索</span>
+                  <h3>暂未提交报名</h3>
+                </div>
+                <span class="badge warn">待选择</span>
+              </div>
+              <button class="primary" style="margin-top:12px">去选择学校</button>
+            </section>
+
+            <div class="list">
+              <div class="list-row"><span>中考分数</span><strong>365</strong></div>
+              <div class="list-row"><span>所在区县</span><strong>章贡区</strong></div>
+              <div class="list-row"><span>毕业学校</span><strong>章贡测试中学</strong></div>
+              <div class="list-row"><span>家长电话</span><strong>未填写</strong></div>
+              <div class="list-row"><span>账号安全</span><strong>修改密码</strong></div>
+            </div>
+
+            <button class="secondary" style="width:100%;margin-top:12px">退出登录</button>
+
+            <nav class="nav">
+              <button><svg class="icon"><use href="#i-home"/></svg><span>首页</span></button>
+              <button><svg class="icon"><use href="#i-school"/></svg><span>学校</span></button>
+              <button><svg class="icon"><use href="#i-star"/></svg><span>收藏</span></button>
+              <button class="active"><svg class="icon"><use href="#i-user"/></svg><span>我的</span></button>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
