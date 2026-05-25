@@ -9,15 +9,15 @@
       />
 
       <section class="student-card referrer-promo-card">
-        <span>专属推广码</span>
+        <span>学生邀请页</span>
         <strong>{{ promoCode || '-' }}</strong>
-        <p>学生通过链接注册后，会自动绑定到当前介绍人名下。</p>
+        <p>学生打开后会看到你的介绍人信息，注册成功后自动绑定到你名下。</p>
       </section>
 
       <section class="student-card">
-        <h2 class="student-section-title">推广二维码</h2>
+        <h2 class="student-section-title">邀请注册二维码</h2>
         <div class="referrer-qr">
-          <img v-if="qrDataUrl" class="referrer-qr-image" :src="qrDataUrl" alt="推广二维码">
+          <img v-if="qrDataUrl" class="referrer-qr-image" :src="qrDataUrl" alt="邀请注册二维码">
           <div v-else class="referrer-qr-placeholder">二维码生成中</div>
         </div>
         <div class="referrer-link-box">{{ promoLink || '暂无推广链接' }}</div>
@@ -51,7 +51,7 @@ export default {
       if (!this.promoCode) {
         return ''
       }
-      return window.location.origin + '/h5/#/student/register?code=' + encodeURIComponent(this.promoCode)
+      return window.location.origin + '/h5/#/invite/register?code=' + encodeURIComponent(this.promoCode)
     }
   },
   watch: {

@@ -24,6 +24,10 @@ const router = new Router({
       component: () => import('@/views/student/register')
     },
     {
+      path: '/invite/register',
+      component: () => import('@/views/student/inviteRegister')
+    },
+    {
       path: '/student/home',
       component: () => import('@/views/student/home')
     },
