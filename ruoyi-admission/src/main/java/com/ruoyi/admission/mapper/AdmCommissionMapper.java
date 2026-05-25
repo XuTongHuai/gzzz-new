@@ -1,6 +1,7 @@
 package com.ruoyi.admission.mapper;
 
 import java.util.List;
+import org.apache.ibatis.annotations.Param;
 import com.ruoyi.admission.domain.AdmCommission;
 
 /**
@@ -17,6 +18,8 @@ public interface AdmCommissionMapper
     public int insertAdmCommission(AdmCommission admCommission);
 
     public int updateAdmCommission(AdmCommission admCommission);
+
+    public int updatePendingCommissionReferrerByStudentId(@Param("studentId") Long studentId, @Param("referrerId") Long referrerId, @Param("updateBy") String updateBy);
 
     public int deleteAdmCommissionByCommissionId(Long commissionId);
 

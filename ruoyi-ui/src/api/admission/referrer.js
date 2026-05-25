@@ -31,6 +31,14 @@ export function updateReferrer(data) {
   })
 }
 
+export function resetReferrerPassword(referrerId, password) {
+  return request({
+    url: '/admission/referrer/' + referrerId + '/password',
+    method: 'put',
+    data: { passwordHash: password }
+  })
+}
+
 export function delReferrer(referrerId) {
   return request({
     url: '/admission/referrer/' + referrerId,

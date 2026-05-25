@@ -50,9 +50,10 @@
           <span>{{ parseTime(scope.row.createTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="150">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="230">
         <template slot-scope="scope">
           <el-button size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)" v-hasPermi="['admission:referrer:edit']">修改</el-button>
+          <el-button size="mini" type="text" icon="el-icon-lock" @click="handleResetPassword(scope.row)" v-hasPermi="['admission:referrer:edit']">重置密码</el-button>
           <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)" v-hasPermi="['admission:referrer:remove']">删除</el-button>
         </template>
       </el-table-column>
@@ -89,11 +90,29 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
+
+    <el-dialog title="重置介绍人密码" :visible.sync="passwordOpen" width="420px" append-to-body @close="resetPasswordForm">
+      <el-form ref="passwordForm" :model="passwordForm" :rules="passwordRules" label-width="90px">
+        <el-form-item label="介绍人">
+          <el-input v-model="passwordForm.referrerName" disabled />
+        </el-form-item>
+        <el-form-item label="手机号">
+          <el-input v-model="passwordForm.phone" disabled />
+        </el-form-item>
+        <el-form-item label="新密码" prop="password">
+          <el-input v-model="passwordForm.password" show-password placeholder="请输入新密码" />
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitPassword">确 定</el-button>
+        <el-button @click="cancelPassword">取 消</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listReferrer, getReferrer, delReferrer, addReferrer, updateReferrer } from '@/api/admission/referrer'
+import { listReferrer, getReferrer, delReferrer, addReferrer, updateReferrer, resetReferrerPassword } from '@/api/admission/referrer'
 
 export default {
   name: 'AdmissionReferrer',
@@ -109,6 +128,7 @@ export default {
       referrerList: [],
       title: '',
       open: false,
+      passwordOpen: false,
       queryParams: {
         pageNum: 1,
         pageSize: 10,
@@ -117,10 +137,14 @@ export default {
         status: undefined
       },
       form: {},
+      passwordForm: {},
       rules: {
         referrerName: [{ required: true, message: '介绍人姓名不能为空', trigger: 'blur' }],
         phone: [{ required: true, message: '手机号不能为空', trigger: 'blur' }],
         status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
+      },
+      passwordRules: {
+        password: [{ required: true, message: '新密码不能为空', trigger: 'blur' }]
       }
     }
   },
@@ -176,6 +200,40 @@ export default {
         this.form = response.data
         this.open = true
         this.title = '修改介绍人'
+      })
+    },
+    handleResetPassword(row) {
+      this.resetPasswordForm()
+      this.passwordForm = {
+        referrerId: row.referrerId,
+        referrerName: row.referrerName,
+        phone: row.phone,
+        password: undefined
+      }
+      this.passwordOpen = true
+    },
+    cancelPassword() {
+      this.passwordOpen = false
+      this.resetPasswordForm()
+    },
+    resetPasswordForm() {
+      this.resetForm('passwordForm')
+      this.passwordForm = {
+        referrerId: undefined,
+        referrerName: undefined,
+        phone: undefined,
+        password: undefined
+      }
+    },
+    submitPassword() {
+      this.$refs['passwordForm'].validate(valid => {
+        if (valid) {
+          resetReferrerPassword(this.passwordForm.referrerId, this.passwordForm.password).then(() => {
+            this.$modal.msgSuccess('重置成功')
+            this.passwordOpen = false
+            this.resetPasswordForm()
+          })
+        }
       })
     },
     submitForm() {

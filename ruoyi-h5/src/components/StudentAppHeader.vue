@@ -42,6 +42,10 @@ export default {
     rightText: {
       type: String,
       default: ''
+    },
+    fallbackPath: {
+      type: String,
+      default: '/student/home'
     }
   },
   methods: {
@@ -50,7 +54,7 @@ export default {
         this.$router.back()
         return
       }
-      this.$router.push('/student/home')
+      this.$router.push(this.fallbackPath)
     }
   }
 }

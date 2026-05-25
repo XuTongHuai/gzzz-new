@@ -14,11 +14,15 @@ public interface IAdmReferrerService
 
     public AdmReferrer selectAdmReferrerByPromoCode(String promoCode);
 
+    public AdmReferrer loginReferrer(String account, String password);
+
     public List<AdmReferrer> selectAdmReferrerList(AdmReferrer admReferrer);
 
     public int insertAdmReferrer(AdmReferrer admReferrer);
 
     public int updateAdmReferrer(AdmReferrer admReferrer);
+
+    public int resetReferrerPasswordByAdmin(Long referrerId, String password, String username);
 
     public int deleteAdmReferrerByReferrerId(Long referrerId);
 

@@ -1,5 +1,6 @@
 package com.ruoyi.admission.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
@@ -26,6 +27,10 @@ public class AdmReferrer extends BaseEntity
     /** 推广码 */
     @Excel(name = "推广码")
     private String promoCode;
+
+    /** 介绍人端密码哈希 */
+    @JsonIgnore
+    private String passwordHash;
 
     /** 状态（0正常 1停用） */
     @Excel(name = "状态", readConverterExp = "0=正常,1=停用")
@@ -69,6 +74,16 @@ public class AdmReferrer extends BaseEntity
     public void setPromoCode(String promoCode)
     {
         this.promoCode = promoCode;
+    }
+
+    public String getPasswordHash()
+    {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash)
+    {
+        this.passwordHash = passwordHash;
     }
 
     public String getStatus()

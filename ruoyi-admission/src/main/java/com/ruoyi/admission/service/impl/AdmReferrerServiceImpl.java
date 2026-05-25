@@ -9,6 +9,7 @@ import com.ruoyi.admission.mapper.AdmReferrerMapper;
 import com.ruoyi.admission.service.IAdmReferrerService;
 import com.ruoyi.common.constant.UserConstants;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 
 /**
@@ -51,11 +52,42 @@ public class AdmReferrerServiceImpl implements IAdmReferrerService
     }
 
     @Override
+    public AdmReferrer loginReferrer(String account, String password)
+    {
+        if (StringUtils.isBlank(account) || StringUtils.isBlank(password))
+        {
+            throw new ServiceException("账号和密码不能为空");
+        }
+        AdmReferrer referrer = admReferrerMapper.selectAdmReferrerByPhone(account);
+        if (referrer == null)
+        {
+            referrer = admReferrerMapper.selectAdmReferrerByPromoCode(account);
+        }
+        if (referrer == null)
+        {
+            throw new ServiceException("账号或密码错误");
+        }
+        if (!"0".equals(referrer.getStatus()))
+        {
+            throw new ServiceException("账号已停用");
+        }
+        if (!matchesReferrerPassword(referrer, password))
+        {
+            throw new ServiceException("账号或密码错误");
+        }
+        return referrer;
+    }
+
+    @Override
     public int insertAdmReferrer(AdmReferrer admReferrer)
     {
         if (!checkPhoneUnique(admReferrer))
         {
             throw new ServiceException("手机号已存在");
+        }
+        if (StringUtils.isBlank(admReferrer.getPasswordHash()))
+        {
+            admReferrer.setPasswordHash(SecurityUtils.encryptPassword(initialPassword(admReferrer)));
         }
 
         for (int i = 0; i < PROMO_CODE_GENERATE_RETRY_TIMES; i++)
@@ -85,6 +117,17 @@ public class AdmReferrerServiceImpl implements IAdmReferrerService
         }
         admReferrer.setPromoCode(null);
         return admReferrerMapper.updateAdmReferrer(admReferrer);
+    }
+
+    @Override
+    public int resetReferrerPasswordByAdmin(Long referrerId, String password, String username)
+    {
+        AdmReferrer referrer = requireReferrer(referrerId);
+        if (StringUtils.isBlank(password))
+        {
+            throw new ServiceException("新密码不能为空");
+        }
+        return admReferrerMapper.updateReferrerPassword(referrer.getReferrerId(), SecurityUtils.encryptPassword(password), username);
     }
 
     @Override
@@ -145,5 +188,34 @@ public class AdmReferrerServiceImpl implements IAdmReferrerService
     private String formatPromoCode(long sequence)
     {
         return PROMO_CODE_PREFIX + String.format("%06d", sequence);
+    }
+
+    private boolean matchesReferrerPassword(AdmReferrer referrer, String password)
+    {
+        if (StringUtils.isBlank(referrer.getPasswordHash()))
+        {
+            return password.equals(initialPassword(referrer));
+        }
+        return SecurityUtils.matchesPassword(password, referrer.getPasswordHash());
+    }
+
+    private String initialPassword(AdmReferrer referrer)
+    {
+        String phone = referrer == null ? null : referrer.getPhone();
+        if (StringUtils.isBlank(phone))
+        {
+            return "123456";
+        }
+        return phone.length() <= 6 ? phone : phone.substring(phone.length() - 6);
+    }
+
+    private AdmReferrer requireReferrer(Long referrerId)
+    {
+        AdmReferrer referrer = admReferrerMapper.selectAdmReferrerByReferrerId(referrerId);
+        if (referrer == null)
+        {
+            throw new ServiceException("介绍人不存在");
+        }
+        return referrer;
     }
 }

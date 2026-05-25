@@ -1,11 +1,7 @@
 package com.ruoyi.web.controller.h5;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,16 +76,11 @@ public class H5ReferrerController extends BaseController
     @PostMapping("/login")
     public AjaxResult login(@RequestBody ReferrerLoginBo bo)
     {
-        if (bo == null || StringUtils.isBlank(bo.getPhone()) || StringUtils.isBlank(bo.getPromoCode()))
+        if (bo == null || StringUtils.isBlank(bo.getAccount()) || StringUtils.isBlank(bo.getPassword()))
         {
-            throw new ServiceException("Referrer login information is required");
+            throw new ServiceException("账号和密码不能为空");
         }
-        AdmReferrer referrer = admReferrerService.selectAdmReferrerByPhone(bo.getPhone());
-        assertEnabledReferrer(referrer);
-        if (!StringUtils.equals(referrer.getPromoCode(), bo.getPromoCode()))
-        {
-            throw new ServiceException("Referrer is unavailable");
-        }
+        AdmReferrer referrer = admReferrerService.loginReferrer(bo.getAccount(), bo.getPassword());
         return success(buildStats(referrer));
     }
 
@@ -105,33 +96,28 @@ public class H5ReferrerController extends BaseController
     {
         AdmReferrer referrer = requireReferrer(referrerId, promoCode);
 
-        AdmStudent query = new AdmStudent();
-        query.setReferrerId(referrer.getReferrerId());
-        Map<Long, AdmLead> latestLeadMap = buildLatestLeadMap(referrer.getReferrerId());
-        Map<Long, AdmSchool> schoolMap = buildSchoolMap(latestLeadMap);
-        List<H5StudentVo> studentVos = admStudentService.selectAdmStudentList(query).stream()
-                .map(student -> toStudentVo(student, latestLeadMap.get(student.getStudentId()), schoolMap))
+        List<H5StudentVo> studentVos = buildStudentRecords(referrer.getReferrerId()).stream()
+                .map(this::toStudentVo)
                 .collect(Collectors.toList());
         return success(studentVos);
     }
 
     private H5ReferrerStatsVo buildStats(AdmReferrer referrer)
     {
-        Long referrerId = referrer.getReferrerId();
-        List<AdmStudent> students = selectStudents(referrerId);
-        List<AdmLead> leads = selectLeads(referrerId);
-        List<AdmCommission> commissions = selectCommissions(referrerId);
+        List<ReferrerStudentRecord> records = buildStudentRecords(referrer.getReferrerId());
 
         H5ReferrerStatsVo vo = new H5ReferrerStatsVo();
         vo.setReferrerId(referrer.getReferrerId());
         vo.setReferrerName(referrer.getReferrerName());
         vo.setPromoCode(referrer.getPromoCode());
-        vo.setStudentCount((long) students.size());
-        vo.setApplyCount(leads.stream().filter(lead -> !INVALID_STATUS.equals(lead.getLeadStatus())).count());
-        vo.setEnrollCount(leads.stream().filter(lead -> "3".equals(lead.getLeadStatus()) || "4".equals(lead.getLeadStatus())).count());
-        vo.setPendingCommission(sumCommission(commissions, "0"));
-        vo.setSettledCommission(sumCommission(commissions, "1"));
-        vo.setEstimatedCommission(commissions.stream()
+        vo.setStudentCount((long) records.size());
+        vo.setApplyCount(records.stream().filter(record -> hasValidLead(record.lead)).count());
+        vo.setEnrollCount(records.stream().filter(record -> isEnrolledLead(record.lead)).count());
+        vo.setPendingCommission(sumCommission(records, "0"));
+        vo.setSettledCommission(sumCommission(records, "1"));
+        vo.setEstimatedCommission(records.stream()
+                .map(record -> record.commission)
+                .filter(commission -> commission != null)
                 .filter(commission -> !INVALID_STATUS.equals(commission.getCommissionStatus()))
                 .map(this::commissionAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
@@ -145,23 +131,11 @@ public class H5ReferrerController extends BaseController
         return admStudentService.selectAdmStudentList(query);
     }
 
-    private List<AdmLead> selectLeads(Long referrerId)
+    private BigDecimal sumCommission(List<ReferrerStudentRecord> records, String status)
     {
-        AdmLead query = new AdmLead();
-        query.setReferrerId(referrerId);
-        return admLeadService.selectAdmLeadList(query);
-    }
-
-    private List<AdmCommission> selectCommissions(Long referrerId)
-    {
-        AdmCommission query = new AdmCommission();
-        query.setReferrerId(referrerId);
-        return admCommissionService.selectAdmCommissionList(query);
-    }
-
-    private BigDecimal sumCommission(List<AdmCommission> commissions, String status)
-    {
-        return commissions.stream()
+        return records.stream()
+                .map(record -> record.commission)
+                .filter(commission -> commission != null)
                 .filter(commission -> status.equals(commission.getCommissionStatus()))
                 .map(this::commissionAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -172,42 +146,36 @@ public class H5ReferrerController extends BaseController
         return commission.getCommissionAmount() == null ? BigDecimal.ZERO : commission.getCommissionAmount();
     }
 
-    private Map<Long, AdmLead> buildLatestLeadMap(Long referrerId)
+    private List<ReferrerStudentRecord> buildStudentRecords(Long referrerId)
     {
-        Map<Long, AdmLead> latestLeadMap = new HashMap<>();
-        for (AdmLead lead : selectLeads(referrerId))
-        {
-            if (lead.getStudentId() != null && !latestLeadMap.containsKey(lead.getStudentId()))
-            {
-                latestLeadMap.put(lead.getStudentId(), lead);
-            }
-        }
-        return latestLeadMap;
+        return selectStudents(referrerId).stream()
+                .map(this::buildStudentRecord)
+                .collect(Collectors.toList());
     }
 
-    private Map<Long, AdmSchool> buildSchoolMap(Map<Long, AdmLead> latestLeadMap)
+    private ReferrerStudentRecord buildStudentRecord(AdmStudent student)
     {
-        Set<Long> schoolIds = latestLeadMap.values().stream()
-                .map(AdmLead::getSchoolId)
-                .filter(id -> id != null)
-                .collect(Collectors.toCollection(HashSet::new));
-        Map<Long, AdmSchool> schoolMap = new HashMap<>();
-        if (schoolIds.isEmpty())
+        AdmLead lead = admLeadService.selectValidLeadByStudentId(student.getStudentId());
+        AdmSchool school = null;
+        AdmCommission commission = null;
+        if (lead != null)
         {
-            return schoolMap;
-        }
-        for (AdmSchool school : admSchoolService.selectAdmSchoolList(new AdmSchool()))
-        {
-            if (schoolIds.contains(school.getSchoolId()))
+            if (lead.getSchoolId() != null)
             {
-                schoolMap.put(school.getSchoolId(), school);
+                school = admSchoolService.selectAdmSchoolBySchoolId(lead.getSchoolId());
+            }
+            if (lead.getLeadId() != null)
+            {
+                commission = admCommissionService.selectAdmCommissionByLeadId(lead.getLeadId());
             }
         }
-        return schoolMap;
+        return new ReferrerStudentRecord(student, lead, school, commission);
     }
 
-    private H5StudentVo toStudentVo(AdmStudent student, AdmLead lead, Map<Long, AdmSchool> schoolMap)
+    private H5StudentVo toStudentVo(ReferrerStudentRecord record)
     {
+        AdmStudent student = record.student;
+        AdmLead lead = record.lead;
         H5StudentVo vo = new H5StudentVo();
         vo.setStudentId(student.getStudentId());
         vo.setStudentName(student.getStudentName());
@@ -220,13 +188,32 @@ public class H5ReferrerController extends BaseController
         {
             vo.setLeadStatus(lead.getLeadStatus());
             vo.setApplyTime(lead.getApplyTime());
-            AdmSchool school = schoolMap.get(lead.getSchoolId());
-            if (school != null)
+            vo.setEnrollTime(lead.getEnrollTime());
+            if (StringUtils.isNotBlank(lead.getSchoolName()))
             {
-                vo.setSchoolName(school.getSchoolName());
+                vo.setSchoolName(lead.getSchoolName());
+            }
+            else if (record.school != null)
+            {
+                vo.setSchoolName(record.school.getSchoolName());
+            }
+            if (record.commission != null)
+            {
+                vo.setCommissionAmount(record.commission.getCommissionAmount());
+                vo.setCommissionStatus(record.commission.getCommissionStatus());
             }
         }
         return vo;
+    }
+
+    private boolean hasValidLead(AdmLead lead)
+    {
+        return lead != null && !INVALID_STATUS.equals(lead.getLeadStatus());
+    }
+
+    private boolean isEnrolledLead(AdmLead lead)
+    {
+        return lead != null && ("3".equals(lead.getLeadStatus()) || "4".equals(lead.getLeadStatus()));
     }
 
     private String maskPhone(String phone)
@@ -254,6 +241,25 @@ public class H5ReferrerController extends BaseController
         if (referrer == null || !NORMAL_STATUS.equals(referrer.getStatus()))
         {
             throw new ServiceException("Referrer is unavailable");
+        }
+    }
+
+    private static class ReferrerStudentRecord
+    {
+        private final AdmStudent student;
+
+        private final AdmLead lead;
+
+        private final AdmSchool school;
+
+        private final AdmCommission commission;
+
+        private ReferrerStudentRecord(AdmStudent student, AdmLead lead, AdmSchool school, AdmCommission commission)
+        {
+            this.student = student;
+            this.lead = lead;
+            this.school = school;
+            this.commission = commission;
         }
     }
 }

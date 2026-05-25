@@ -10,6 +10,7 @@ create table if not exists adm_referrer (
   referrer_name varchar(50) not null comment '介绍人姓名',
   phone varchar(20) not null comment '手机号',
   promo_code varchar(32) not null comment '推广码',
+  password_hash varchar(255) default null comment '介绍人端密码哈希',
   status char(1) default '0' comment '状态（0正常 1停用）',
   remark varchar(500) default null comment '备注',
   create_by varchar(64) default '' comment '创建者',

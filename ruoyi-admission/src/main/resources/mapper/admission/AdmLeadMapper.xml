@@ -110,6 +110,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where lead_id = #{leadId}
     </update>
 
+    <update id="updateUnsettledLeadReferrerByStudentId">
+        update adm_lead
+        set referrer_id = #{referrerId,jdbcType=BIGINT},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where student_id = #{studentId}
+          and lead_status in ('1', '2', '3')
+    </update>
+
     <delete id="deleteAdmLeadByLeadId" parameterType="Long">
         delete from adm_lead where lead_id = #{leadId}
     </delete>

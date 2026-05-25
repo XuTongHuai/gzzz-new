@@ -1,38 +1,43 @@
 <template>
-  <div class="admission-h5">
-    <div class="h5-shell">
-      <div class="h5-hero">
-        <div class="h5-kicker">推广链接</div>
-        <h1 class="h5-title">分享给学生完成报名登记</h1>
-        <p class="h5-subtitle">学生通过该链接填写信息后，会绑定到当前介绍人名下。</p>
-      </div>
+  <div class="student-shell has-bottom-nav">
+    <div class="student-page" v-loading="loading">
+      <StudentAppHeader
+        title="推广入口"
+        subtitle="二维码、链接和推广码"
+        back
+        fallback-path="/referrer/dashboard"
+      />
 
-      <div v-loading="loading" class="h5-card">
-        <h2 class="h5-section-title">推广码 {{ promoCode || '-' }}</h2>
-        <div class="referrer-link-box">{{ promoLink }}</div>
+      <section class="student-card referrer-promo-card">
+        <span>专属推广码</span>
+        <strong>{{ promoCode || '-' }}</strong>
+        <p>学生通过链接注册后，会自动绑定到当前介绍人名下。</p>
+      </section>
 
+      <section class="student-card">
+        <h2 class="student-section-title">推广二维码</h2>
         <div class="referrer-qr">
           <img v-if="qrDataUrl" class="referrer-qr-image" :src="qrDataUrl" alt="推广二维码">
           <div v-else class="referrer-qr-placeholder">二维码生成中</div>
-          <strong>{{ promoCode || 'PROMO' }}</strong>
-          <p>{{ promoLink }}</p>
         </div>
-
-        <div class="h5-actions">
-          <el-button class="h5-primary" @click="copyLink">复制推广链接</el-button>
-          <el-button class="h5-secondary" @click="$router.push('/referrer/dashboard')">返回数据看板</el-button>
-        </div>
-      </div>
+        <div class="referrer-link-box">{{ promoLink || '暂无推广链接' }}</div>
+        <el-button class="student-primary-button" @click="copyLink">复制推广链接</el-button>
+      </section>
     </div>
+
+    <ReferrerBottomNav />
   </div>
 </template>
 
 <script>
 import QRCode from 'qrcode'
+import StudentAppHeader from '@/components/StudentAppHeader'
+import ReferrerBottomNav from '@/components/ReferrerBottomNav'
 import { getReferrerStats } from '@/api/admission'
 
 export default {
   name: 'H5ReferrerPromo',
+  components: { StudentAppHeader, ReferrerBottomNav },
   data() {
     return {
       referrerId: '',
@@ -66,7 +71,9 @@ export default {
     this.promoCode = sessionStorage.getItem('adm_referrer_promo_code') || ''
     if (!this.promoCode) {
       this.$router.replace('/referrer/login')
+      return
     }
+    this.loadStats()
   },
   methods: {
     generateQr(value) {
@@ -89,7 +96,7 @@ export default {
       this.loading = true
       getReferrerStats(this.referrerId, this.promoCode).then(response => {
         const stats = response.data || {}
-        this.promoCode = stats.promoCode || ''
+        this.promoCode = stats.promoCode || this.promoCode
         sessionStorage.setItem('adm_referrer_stats', JSON.stringify(stats))
         if (this.promoCode) {
           sessionStorage.setItem('adm_referrer_promo_code', this.promoCode)
@@ -122,28 +129,52 @@ export default {
 </script>
 
 <style scoped>
+.referrer-promo-card {
+  background: var(--student-surface-soft);
+}
+
+.referrer-promo-card span {
+  color: var(--student-text-muted);
+  font-size: 12px;
+}
+
+.referrer-promo-card strong {
+  display: block;
+  margin-top: 6px;
+  color: var(--student-primary-strong);
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.referrer-promo-card p {
+  margin: 8px 0 0;
+  color: var(--student-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 .referrer-link-box {
-  margin-top: 12px;
+  margin-top: 14px;
   padding: 12px;
-  border: 1px solid rgba(8, 145, 178, 0.22);
-  border-radius: 14px;
-  background: #fbfeff;
-  color: #102033;
-  font-size: 14px;
+  border: 1px solid var(--student-border);
+  border-radius: var(--student-radius);
+  background: #f8fafb;
+  color: var(--student-text);
+  font-size: 13px;
   line-height: 1.6;
   word-break: break-all;
 }
 
 .referrer-qr {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 16px;
-  padding: 18px 14px;
-  border: 2px dashed #c8e7ee;
-  border-radius: 18px;
-  background: #ffffff;
-  text-align: center;
+  justify-content: center;
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px dashed rgba(35, 123, 90, 0.28);
+  border-radius: var(--student-radius);
+  background: #fff;
 }
 
 .referrer-qr-image,
@@ -151,8 +182,8 @@ export default {
   width: 220px;
   height: 220px;
   max-width: 100%;
-  border: 2px solid #102033;
-  border-radius: 10px;
+  border: 1px solid var(--student-border);
+  border-radius: var(--student-radius);
   background: #fff;
 }
 
@@ -164,23 +195,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #496273;
+  color: var(--student-text-muted);
   font-size: 14px;
-}
-
-.referrer-qr strong {
-  margin-top: 12px;
-  color: #102033;
-  font-size: 18px;
-  line-height: 1.4;
-}
-
-.referrer-qr p {
-  max-width: 100%;
-  margin: 8px 0 0;
-  color: #496273;
-  font-size: 12px;
-  line-height: 1.5;
-  word-break: break-all;
 }
 </style>

@@ -18,6 +18,8 @@ import com.ruoyi.admission.domain.bo.StudentLoginBo;
 import com.ruoyi.admission.domain.bo.StudentProfileBo;
 import com.ruoyi.admission.domain.bo.StudentRegisterBo;
 import com.ruoyi.admission.domain.bo.StudentResetPasswordBo;
+import com.ruoyi.admission.mapper.AdmCommissionMapper;
+import com.ruoyi.admission.mapper.AdmLeadMapper;
 import com.ruoyi.admission.mapper.AdmReferrerMapper;
 import com.ruoyi.admission.mapper.AdmStudentMapper;
 import com.ruoyi.common.exception.ServiceException;
@@ -39,6 +41,12 @@ class AdmStudentServiceImplTest
 
     @Mock
     private AdmReferrerMapper admReferrerMapper;
+
+    @Mock
+    private AdmLeadMapper admLeadMapper;
+
+    @Mock
+    private AdmCommissionMapper admCommissionMapper;
 
     @InjectMocks
     private AdmStudentServiceImpl service;
@@ -365,6 +373,26 @@ class AdmStudentServiceImplTest
         assertEquals(1, rows);
         verify(admReferrerMapper, never()).selectAdmReferrerByReferrerId(any());
         verify(admStudentMapper).updateStudentReferrer(100L, null, "admin");
+        verify(admLeadMapper).updateUnsettledLeadReferrerByStudentId(100L, null, "admin");
+        verify(admCommissionMapper).updatePendingCommissionReferrerByStudentId(100L, null, "admin");
+    }
+
+    @Test
+    void changeReferrerSyncsUnsettledLeadAndPendingCommissionOwner()
+    {
+        AdmStudent student = new AdmStudent();
+        student.setStudentId(100L);
+        student.setReferrerId(201L);
+        when(admStudentMapper.selectAdmStudentByStudentId(100L)).thenReturn(student);
+        when(admReferrerMapper.selectAdmReferrerByReferrerId(200L)).thenReturn(normalReferrer);
+        when(admStudentMapper.updateStudentReferrer(100L, 200L, "admin")).thenReturn(1);
+
+        int rows = service.changeReferrer(100L, 200L, "admin");
+
+        assertEquals(1, rows);
+        verify(admStudentMapper).updateStudentReferrer(100L, 200L, "admin");
+        verify(admLeadMapper).updateUnsettledLeadReferrerByStudentId(100L, 200L, "admin");
+        verify(admCommissionMapper).updatePendingCommissionReferrerByStudentId(100L, 200L, "admin");
     }
 
     private StudentRegisterBo validRegisterBo()

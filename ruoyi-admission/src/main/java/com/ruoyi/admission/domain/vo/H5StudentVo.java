@@ -1,5 +1,6 @@
 package com.ruoyi.admission.domain.vo;
 
+import java.math.BigDecimal;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
@@ -28,6 +29,13 @@ public class H5StudentVo
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date applyTime;
+
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date enrollTime;
+
+    private BigDecimal commissionAmount;
+
+    private String commissionStatus;
 
     public Long getStudentId()
     {
@@ -127,5 +135,35 @@ public class H5StudentVo
     public void setApplyTime(Date applyTime)
     {
         this.applyTime = applyTime;
+    }
+
+    public Date getEnrollTime()
+    {
+        return enrollTime;
+    }
+
+    public void setEnrollTime(Date enrollTime)
+    {
+        this.enrollTime = enrollTime;
+    }
+
+    public BigDecimal getCommissionAmount()
+    {
+        return commissionAmount;
+    }
+
+    public void setCommissionAmount(BigDecimal commissionAmount)
+    {
+        this.commissionAmount = commissionAmount;
+    }
+
+    public String getCommissionStatus()
+    {
+        return commissionStatus;
+    }
+
+    public void setCommissionStatus(String commissionStatus)
+    {
+        this.commissionStatus = commissionStatus;
     }
 }

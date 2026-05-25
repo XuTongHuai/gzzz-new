@@ -12,6 +12,8 @@ import com.ruoyi.admission.domain.bo.StudentLoginBo;
 import com.ruoyi.admission.domain.bo.StudentProfileBo;
 import com.ruoyi.admission.domain.bo.StudentRegisterBo;
 import com.ruoyi.admission.domain.bo.StudentResetPasswordBo;
+import com.ruoyi.admission.mapper.AdmCommissionMapper;
+import com.ruoyi.admission.mapper.AdmLeadMapper;
 import com.ruoyi.admission.mapper.AdmReferrerMapper;
 import com.ruoyi.admission.mapper.AdmStudentMapper;
 import com.ruoyi.admission.service.IAdmStudentService;
@@ -29,6 +31,12 @@ public class AdmStudentServiceImpl implements IAdmStudentService
 
     @Autowired
     private AdmReferrerMapper admReferrerMapper;
+
+    @Autowired
+    private AdmLeadMapper admLeadMapper;
+
+    @Autowired
+    private AdmCommissionMapper admCommissionMapper;
 
     @Value("${admission.h5.student.dev-reset-code-enabled:false}")
     private boolean devResetCodeEnabled;
@@ -236,16 +244,27 @@ public class AdmStudentServiceImpl implements IAdmStudentService
     public int changeReferrer(Long studentId, Long referrerId, String username)
     {
         AdmStudent student = requireStudent(studentId);
+        int rows;
         if (referrerId == null)
         {
-            return admStudentMapper.updateStudentReferrer(student.getStudentId(), null, username);
+            rows = admStudentMapper.updateStudentReferrer(student.getStudentId(), null, username);
+            syncUnsettledAdmissionOwner(student.getStudentId(), null, username);
+            return rows;
         }
         AdmReferrer referrer = admReferrerMapper.selectAdmReferrerByReferrerId(referrerId);
         if (referrer == null || "1".equals(referrer.getStatus()))
         {
             throw new ServiceException("推广链接不可用");
         }
-        return admStudentMapper.updateStudentReferrer(student.getStudentId(), referrerId, username);
+        rows = admStudentMapper.updateStudentReferrer(student.getStudentId(), referrerId, username);
+        syncUnsettledAdmissionOwner(student.getStudentId(), referrerId, username);
+        return rows;
+    }
+
+    private void syncUnsettledAdmissionOwner(Long studentId, Long referrerId, String username)
+    {
+        admLeadMapper.updateUnsettledLeadReferrerByStudentId(studentId, referrerId, username);
+        admCommissionMapper.updatePendingCommissionReferrerByStudentId(studentId, referrerId, username);
     }
 
     private void validateRegisterBo(StudentRegisterBo bo)

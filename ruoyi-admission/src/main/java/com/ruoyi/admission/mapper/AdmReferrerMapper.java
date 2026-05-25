@@ -1,6 +1,7 @@
 package com.ruoyi.admission.mapper;
 
 import java.util.List;
+import org.apache.ibatis.annotations.Param;
 import com.ruoyi.admission.domain.AdmReferrer;
 
 /**
@@ -19,6 +20,8 @@ public interface AdmReferrerMapper
     public int insertAdmReferrer(AdmReferrer admReferrer);
 
     public int updateAdmReferrer(AdmReferrer admReferrer);
+
+    public int updateReferrerPassword(@Param("referrerId") Long referrerId, @Param("passwordHash") String passwordHash, @Param("updateBy") String updateBy);
 
     public int deleteAdmReferrerByReferrerId(Long referrerId);
 

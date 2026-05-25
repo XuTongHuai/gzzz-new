@@ -1,6 +1,7 @@
 package com.ruoyi.web.controller.admission;
 
 import java.util.List;
+import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -56,6 +57,14 @@ public class AdmReferrerController extends BaseController
     public AjaxResult getInfo(@PathVariable Long referrerId)
     {
         return success(admReferrerService.selectAdmReferrerByReferrerId(referrerId));
+    }
+
+    @PreAuthorize("@ss.hasPermi('admission:referrer:edit')")
+    @Log(title = "Admission referrer password reset", businessType = BusinessType.UPDATE, isSaveRequestData = false)
+    @PutMapping("/{referrerId}/password")
+    public AjaxResult resetPassword(@PathVariable Long referrerId, @RequestBody Map<String, String> passwordForm)
+    {
+        return toAjax(admReferrerService.resetReferrerPasswordByAdmin(referrerId, passwordForm.get("passwordHash"), getUsername()));
     }
 
     @PreAuthorize("@ss.hasPermi('admission:referrer:add')")

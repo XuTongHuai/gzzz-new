@@ -1,26 +1,46 @@
 <template>
-  <div class="admission-h5">
-    <div class="h5-shell">
-      <div class="h5-hero">
-        <div class="h5-kicker">招生介绍人端</div>
-        <h1 class="h5-title">登录查看推广数据</h1>
-        <p class="h5-subtitle">请输入已登记的手机号和推广码，查看学生推广、报名、入学和佣金统计。</p>
-      </div>
+  <div class="student-shell student-auth-shell referrer-auth-shell">
+    <div class="student-page">
+      <section class="student-auth-brand">
+        <div class="student-auth-mark"><i class="el-icon-s-data"></i></div>
+        <h1>介绍人工作台</h1>
+        <p>查看推广学生、报名进度和佣金结算情况。</p>
+      </section>
 
-      <div class="h5-card">
-        <h2 class="h5-section-title">介绍人登录</h2>
-        <el-form ref="form" class="h5-form" :model="form" :rules="rules" label-position="top">
-          <el-form-item label="手机号" prop="phone">
-            <el-input v-model.trim="form.phone" placeholder="请输入介绍人手机号" type="tel" maxlength="20" />
+      <section class="student-card student-auth-card">
+        <div class="student-auth-tabs">
+          <button type="button" class="is-active">账号密码</button>
+          <button type="button" @click="showCodeHelp">推广码</button>
+        </div>
+
+        <el-form ref="form" class="student-auth-form" :model="form" :rules="rules" label-position="top">
+          <el-form-item label="登录账号" prop="account">
+            <el-input
+              v-model.trim="form.account"
+              placeholder="手机号 / 推广码"
+              maxlength="32"
+            />
           </el-form-item>
-          <el-form-item label="推广码" prop="promoCode">
-            <el-input v-model.trim="form.promoCode" placeholder="请输入推广码" maxlength="32" />
+
+          <el-form-item label="登录密码" prop="password">
+            <el-input v-model="form.password" placeholder="请输入密码" show-password />
           </el-form-item>
-          <el-form-item>
-            <el-button class="h5-primary" :loading="loading" @click="submitForm">进入数据看板</el-button>
-          </el-form-item>
+
+          <el-button class="student-primary-button" :loading="loading" @click="submitForm">
+            登录工作台
+          </el-button>
         </el-form>
-      </div>
+
+        <div class="student-auth-actions">
+          <button type="button" @click="showPasswordHelp">忘记密码</button>
+          <button type="button" @click="showCodeHelp">查看推广码说明</button>
+        </div>
+      </section>
+
+      <section class="referrer-auth-note">
+        <strong>初始密码</strong>
+        <span>历史介绍人账号可先使用手机号后 6 位登录。</span>
+      </section>
     </div>
   </div>
 </template>
@@ -31,17 +51,39 @@ import { loginReferrer } from '@/api/admission'
 export default {
   name: 'H5ReferrerLogin',
   data() {
+    const validateAccount = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请输入登录账号'))
+        return
+      }
+      callback()
+    }
+    const validatePassword = (rule, value, callback) => {
+      if (!value) {
+        callback(new Error('请输入密码'))
+        return
+      }
+      if (value.length < 6 || value.length > 20) {
+        callback(new Error('密码长度为 6-20 位'))
+        return
+      }
+      callback()
+    }
+
     return {
       loading: false,
       form: {
-        phone: '',
-        promoCode: ''
+        account: '',
+        password: ''
       },
       rules: {
-        phone: [{ required: true, message: '请输入介绍人手机号', trigger: 'blur' }],
-        promoCode: [{ required: true, message: '请输入推广码', trigger: 'blur' }]
+        account: [{ validator: validateAccount, trigger: 'blur' }],
+        password: [{ validator: validatePassword, trigger: 'blur' }]
       }
     }
+  },
+  created() {
+    this.form.account = this.$route.query.account || ''
   },
   methods: {
     submitForm() {
@@ -52,17 +94,47 @@ export default {
         this.loading = true
         loginReferrer(this.form).then(response => {
           const stats = response.data || {}
-          sessionStorage.setItem('adm_referrer_id', stats.referrerId)
-          sessionStorage.setItem('adm_referrer_stats', JSON.stringify(stats))
-          if (stats.promoCode) {
-            sessionStorage.setItem('adm_referrer_promo_code', stats.promoCode)
+          if (!stats.referrerId || !stats.promoCode) {
+            this.$message.error('登录状态返回异常，请稍后重试')
+            return
           }
-          this.$router.push('/referrer/dashboard')
+          sessionStorage.setItem('adm_referrer_id', stats.referrerId)
+          sessionStorage.setItem('adm_referrer_account', this.form.account)
+          sessionStorage.setItem('adm_referrer_promo_code', stats.promoCode)
+          sessionStorage.setItem('adm_referrer_stats', JSON.stringify(stats))
+          this.$router.replace('/referrer/dashboard')
         }).finally(() => {
           this.loading = false
         })
       })
+    },
+    showPasswordHelp() {
+      this.$message.info('请联系后台管理员重置介绍人密码')
+    },
+    showCodeHelp() {
+      this.$message.info('推广码用于学生注册绑定，登录后可在推广页查看')
     }
   }
 }
 </script>
+
+<style scoped>
+.referrer-auth-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 13px;
+  border: 1px solid var(--student-border);
+  border-radius: var(--student-radius);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--student-text-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.referrer-auth-note strong {
+  flex: 0 0 auto;
+  color: var(--student-primary-strong);
+}
+</style>

@@ -110,6 +110,15 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         where commission_id = #{commissionId}
     </update>
 
+    <update id="updatePendingCommissionReferrerByStudentId">
+        update adm_commission
+        set referrer_id = #{referrerId,jdbcType=BIGINT},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where student_id = #{studentId}
+          and commission_status = '0'
+    </update>
+
     <delete id="deleteAdmCommissionByCommissionId" parameterType="Long">
         delete from adm_commission where commission_id = #{commissionId}
     </delete>

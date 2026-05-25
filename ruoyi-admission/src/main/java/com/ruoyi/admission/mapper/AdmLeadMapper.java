@@ -21,6 +21,8 @@ public interface AdmLeadMapper
 
     public int updateAdmLeadStatus(@Param("leadId") Long leadId, @Param("leadStatus") String leadStatus, @Param("updateBy") String updateBy);
 
+    public int updateUnsettledLeadReferrerByStudentId(@Param("studentId") Long studentId, @Param("referrerId") Long referrerId, @Param("updateBy") String updateBy);
+
     public int deleteAdmLeadByLeadId(Long leadId);
 
     public int deleteAdmLeadByLeadIds(Long[] leadIds);
